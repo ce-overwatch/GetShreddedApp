@@ -1,0 +1,128 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db/prisma";
+import { formatDateForQuery, getDayOfWeek } from "@/lib/utils/date-helpers";
+import { calculateMacroTotals } from "@/lib/utils/macro-calculations";
+import { consultationRequestSchema } from "@/lib/types/consultation";
+import {
+  generateMealConsultation,
+  generateWorkoutConsultation,
+} from "@/lib/ai/generate-consultation";
+import { getNutritionForDay, getWorkoutForDay } from "@/lib/utils/program-plan-helpers";
+import type { TrainingDay } from "@/lib/types/program";
+import { randomUUID } from "crypto";
+import { aiHighLimiter } from "@/lib/utils/rate-limit";
+
+export async function POST(req: NextRequest) {
+  const requestId = randomUUID().slice(0, 8);
+
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { allowed, retryAfterMs } = aiHighLimiter.check(session.user.id);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = consultationRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Invalid request", details: parsed.error.issues },
+        { status: 400 }
+      );
+    }
+
+    const { question, type } = parsed.data;
+    const date = new Date();
+    const dayOfWeek = getDayOfWeek(date);
+    const { start, end } = formatDateForQuery(date);
+
+    const [program, profile, mealLogs] = await Promise.all([
+      prisma.program.findFirst({
+        where: { userId: session.user.id, status: "ACTIVE" },
+      }),
+      prisma.userProfile.findUnique({
+        where: { userId: session.user.id },
+      }),
+      prisma.mealLog.findMany({
+        where: {
+          userId: session.user.id,
+          date: { gte: start, lte: end },
+        },
+      }),
+    ]);
+
+    if (!program) {
+      return NextResponse.json(
+        { success: false, error: "No active program" },
+        { status: 404 }
+      );
+    }
+
+    const todayNutrition = getNutritionForDay(program.nutritionPlan, program.trainingPlan, dayOfWeek);
+    const todayWorkout: TrainingDay | null = getWorkoutForDay(program.trainingPlan, dayOfWeek);
+    const coachingTone = profile?.coachingTone ?? null;
+
+    const targets = todayNutrition
+      ? {
+          calories: todayNutrition.calories,
+          protein: todayNutrition.protein,
+          carbs: todayNutrition.carbs,
+          fat: todayNutrition.fat,
+        }
+      : {
+          calories: program.dailyCalories,
+          protein: program.proteinGrams,
+          carbs: program.carbsGrams,
+          fat: program.fatGrams,
+        };
+
+    const consumed = calculateMacroTotals(
+      mealLogs.map((m) => ({
+        calories: m.calories,
+        protein: m.protein,
+        carbs: m.carbs,
+        fat: m.fat,
+      }))
+    );
+
+    let answer: string;
+
+    if (type === "meal") {
+      answer = await generateMealConsultation(
+        question,
+        { targets, consumed },
+        coachingTone,
+        requestId
+      );
+    } else {
+      answer = await generateWorkoutConsultation(
+        question,
+        { todayWorkout, experienceLevel: profile?.experienceLevel ?? null },
+        coachingTone,
+        requestId
+      );
+    }
+
+    return NextResponse.json({ success: true, data: { answer } });
+  } catch (error) {
+    console.error(`[${requestId}] Consultation error:`, error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to get consultation",
+      },
+      { status: 500 }
+    );
+  }
+}

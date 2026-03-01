@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHTLY_ACTIVE
+  MODERATELY_ACTIVE
+  VERY_ACTIVE
+  EXTREMELY_ACTIVE
+}
+
+enum CoachingTone {
+  SCIENCE_COACH
+  MOTIVATIONAL_TRAINER
+  CALM_MENTOR
+}
+
+enum ExperienceLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum DietaryApproach {
+  FLEXIBLE_MACRO
+  MEAL_PLAN
+  HYBRID
+}
+
+enum ProgramStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum LogMethod {
+  PHOTO_AI
+  BARCODE
+  DATABASE_SEARCH
+  QUICK_ADD
+  MANUAL
+}
+
+// ─── NextAuth Models ──────────────────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  image         String?
+  deletedAt             DateTime?
+  tokenInvalidatedAt    DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  profile       UserProfile?
+  healthEntries HealthEntry[]
+  programs      Program[]
+  mealLogs      MealLog[]
+  workoutLogs   WorkoutLog[]
+  weeklyCheckIns WeeklyCheckIn[]
+  dailyActivityLogs DailyActivityLog[]
+  pushSubscriptions PushSubscription[]
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── User Profile (Onboarding Data) ──────────────────────
+
+model UserProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Onboarding progress
+  onboardingStep    Int     @default(0)
+  onboardingComplete Boolean @default(false)
+
+  // Basic info (Step 1-2)
+  age       Int?
+  sex       Sex?
+  weight    Float?   // in kg
+  height    Float?   // in cm
+  bodyFat   Float?   // percentage
+
+  // Goals (Step 3)
+  targetBodyFat Float?
+  targetWeight  Float?
+
+  // Activity & exercise (Step 4)
+  activityLevel    ActivityLevel?
+  experienceLevel  ExperienceLevel?
+  exerciseFrequency Int?   // days per week
+  exerciseTypes    String[] // e.g., ["strength", "cardio", "yoga"]
+
+  // Dietary info (Step 5)
+  allergies          String[]
+  dietaryRestrictions String[]
+
+  // Preferences (Steps 6-10)
+  favoriteFoods      String[]
+  preferredMealCount Int?
+  mealTiming         String[] // e.g., ["breakfast", "lunch", "dinner"]
+  preferredWorkoutTypes String[] // e.g., ["strength", "hiit", "cardio"]
+  availableEquipment String[] // e.g., ["barbell", "dumbbells", "cables"]
+  trainingDays       String[] // e.g., ["monday", "wednesday", "friday"]
+  dietaryApproach    DietaryApproach?
+
+  // Coaching (Step 10)
+  coachingTone CoachingTone?
+
+  // Notifications
+  notificationsEnabled Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Health Entries (Time Series) ─────────────────────────
+
+model HealthEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  weight    Float?   // kg
+  bodyFat   Float?   // percentage
+  waist     Float?   // cm
+  chest     Float?   // cm
+  arms      Float?   // cm
+  photoUrl  String?  // local device path or cloud URL
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+// ─── Programs ─────────────────────────────────────────────
+
+model Program {
+  id        String        @id @default(uuid())
+  userId    String
+  status    ProgramStatus @default(DRAFT)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  name            String
+  durationWeeks   Int
+  startDate       DateTime?
+  endDate         DateTime?
+
+  dailyCalories   Int
+  proteinGrams    Int
+  carbsGrams      Int
+  fatGrams        Int
+
+  // Stored as JSON for MVP flexibility
+  nutritionPlan   Json  // per-day meal breakdowns
+  trainingPlan    Json  // per-day workout details
+  weeklyMilestones Json? // week-by-week goals
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+}
+
+// ─── Meal Logs ────────────────────────────────────────────
+
+model MealLog {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime
+  mealType  MealType
+  logMethod LogMethod
+  createdAt DateTime @default(now())
+
+  name      String
+  calories  Int
+  protein   Float
+  carbs     Float
+  fat       Float
+  fiber     Float?
+  photoUrl  String?
+
+  // AI recognition metadata
+  aiConfidence Float?
+  aiRawResponse Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+// ─── Workout Logs ─────────────────────────────────────────
+
+model WorkoutLog {
+  id         String   @id @default(uuid())
+  userId     String
+  date       DateTime
+  createdAt  DateTime @default(now())
+
+  programDay Int?     // which day of the program this corresponds to
+  name       String
+  duration   Int?     // minutes
+  notes      String?
+
+  // Stored as JSON: array of { exercise, sets: [{ reps, weight, completed }] }
+  exercises  Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+// ─── Weekly Check-Ins ─────────────────────────────────────
+
+model WeeklyCheckIn {
+  id        String   @id @default(uuid())
+  userId    String
+  weekNumber Int
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  weight    Float?
+  bodyFat   Float?
+  waist     Float?
+  chest     Float?
+  arms      Float?
+  photoUrl  String?
+
+  nutritionAdherence Float?  // 0-100 percentage
+  trainingAdherence  Float?  // 0-100 percentage
+
+  // AI-generated weekly summary
+  aiSummary  Json?
+  adjustments Json? // what the AI changed and why
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekNumber])
+}
+
+// ─── Daily Activity Logs ──────────────────────────────────
+
+model DailyActivityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  activityLevel  ActivityLevel?
+  steps          Int?
+  waterMl        Int?           @default(0)
+  followedPlan   Boolean?
+  deviationNotes     String?
+  rescheduledWorkout Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+// ─── Push Subscriptions ──────────────────────────────────
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

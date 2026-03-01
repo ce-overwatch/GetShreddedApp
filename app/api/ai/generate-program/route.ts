@@ -1,0 +1,97 @@
+import { NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db/prisma";
+import { generateProgram } from "@/lib/ai/generate-program";
+import { aiLimiter } from "@/lib/utils/rate-limit";
+
+export async function POST() {
+  const requestId = uuidv4().slice(0, 8);
+
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { allowed, retryAfterMs } = aiLimiter.check(session.user.id);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
+      );
+    }
+
+    console.log(`[${requestId}] Program generation requested by user ${session.user.id}`);
+
+    // Fetch user profile
+    const profile = await prisma.userProfile.findUnique({
+      where: { userId: session.user.id },
+    });
+
+    if (!profile) {
+      return NextResponse.json(
+        { success: false, error: "User profile not found. Complete onboarding first." },
+        { status: 400 }
+      );
+    }
+
+    // Validate minimum required fields
+    if (!profile.age || !profile.sex || !profile.weight || !profile.height) {
+      return NextResponse.json(
+        { success: false, error: "Incomplete profile data. Please complete all onboarding steps." },
+        { status: 400 }
+      );
+    }
+
+    // Generate program via Claude
+    const programData = await generateProgram(profile, requestId);
+
+    // Save as DRAFT program
+    const program = await prisma.program.create({
+      data: {
+        userId: session.user.id,
+        status: "DRAFT",
+        name: programData.name,
+        durationWeeks: programData.durationWeeks,
+        dailyCalories: programData.dailyCalories,
+        proteinGrams: programData.proteinGrams,
+        carbsGrams: programData.carbsGrams,
+        fatGrams: programData.fatGrams,
+        nutritionPlan: programData.nutritionPlan as object,
+        trainingPlan: programData.trainingPlan as object,
+        weeklyMilestones: programData.weeklyMilestones as object[],
+      },
+    });
+
+    console.log(`[${requestId}] Program saved as DRAFT: ${program.id}`);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: program.id,
+        name: program.name,
+        durationWeeks: program.durationWeeks,
+        dailyCalories: program.dailyCalories,
+        proteinGrams: program.proteinGrams,
+        carbsGrams: program.carbsGrams,
+        fatGrams: program.fatGrams,
+        nutritionPlan: program.nutritionPlan,
+        trainingPlan: program.trainingPlan,
+        weeklyMilestones: program.weeklyMilestones,
+      },
+    });
+  } catch (error) {
+    console.error(`[${requestId}] Program generation error:`, error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to generate program",
+      },
+      { status: 500 }
+    );
+  }
+}
