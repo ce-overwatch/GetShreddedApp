@@ -13,7 +13,8 @@ export async function middleware(req: NextRequest) {
   }
 
   // Check JWT token directly (no Prisma dependency)
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const secureCookie = req.nextUrl.protocol === "https:";
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, secureCookie });
 
   if (!token) {
     const loginUrl = new URL("/login", req.url);

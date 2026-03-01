@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,17 +30,19 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      const result = await signIn("credentials", {
+      await signIn("credentials", {
         email,
         password,
         redirect: false,
       });
 
-      if (result?.error) {
-        setError("Invalid email or password");
-      } else {
+      // Check if a session was established (signIn response is unreliable in Auth.js v5)
+      const session = await getSession();
+      if (session?.user) {
         router.push("/onboarding");
         router.refresh();
+      } else {
+        setError("Invalid email or password");
       }
     } catch {
       setError("Something went wrong. Please try again.");
