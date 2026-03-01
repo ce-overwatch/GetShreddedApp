@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -9,6 +10,7 @@ import { calculateMacroTotals } from "@/lib/utils/macro-calculations";
 import { generateDailyNote } from "@/lib/ai/generate-daily-note";
 import { getNutritionForDay, getWorkoutForDay } from "@/lib/utils/program-plan-helpers";
 import type { Badge } from "@/lib/types/badges";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function GET(req: NextRequest) {
   try {
@@ -150,6 +152,9 @@ export async function GET(req: NextRequest) {
           select: { coachingTone: true },
         });
 
+        const cookieStore = await cookies();
+        const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
         const earnedCount = badges.filter((b) => b.earned).length;
         coachingNote = await generateDailyNote(
           {
@@ -164,7 +169,8 @@ export async function GET(req: NextRequest) {
             totalBadgeCount: badges.length,
           },
           profile?.coachingTone ?? null,
-          `badges-note-${session.user.id}-${today.toISOString().split("T")[0]}`
+          `badges-note-${session.user.id}-${today.toISOString().split("T")[0]}`,
+          locale
         );
       } catch (err) {
         console.error("Failed to generate daily note:", err);

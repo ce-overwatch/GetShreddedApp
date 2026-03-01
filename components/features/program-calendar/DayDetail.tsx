@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import type { DaySummary } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface DayDetailProps {
   date: string | null;
@@ -26,6 +27,7 @@ async function fetchDay(date: string): Promise<DaySummary> {
 }
 
 export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
+  const { t } = useTranslations();
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard", "today", date],
     queryFn: () => fetchDay(date!),
@@ -48,9 +50,9 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
           <SheetDescription>
             {data
               ? data.isTrainingDay
-                ? "Training day"
-                : "Rest day"
-              : "Loading..."}
+                ? t.calendar.dayDetail.training
+                : t.calendar.dayDetail.restDay
+              : t.common.loading}
           </SheetDescription>
         </SheetHeader>
 
@@ -65,14 +67,14 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
             <>
               {/* Macro targets */}
               <div>
-                <h3 className="mb-2 text-sm font-semibold">Targets</h3>
+                <h3 className="mb-2 text-sm font-semibold">{t.common.target}</h3>
                 <div className="grid grid-cols-4 gap-2 text-center">
                   {(
                     [
-                      ["Cals", data.targets.calories, "kcal"],
-                      ["Protein", data.targets.protein, "g"],
-                      ["Carbs", data.targets.carbs, "g"],
-                      ["Fat", data.targets.fat, "g"],
+                      [t.common.calories, data.targets.calories, t.common.kcal],
+                      [t.common.protein, data.targets.protein, t.common.grams],
+                      [t.common.carbs, data.targets.carbs, t.common.grams],
+                      [t.common.fat, data.targets.fat, t.common.grams],
                     ] as const
                   ).map(([label, val, unit]) => (
                     <div
@@ -92,7 +94,7 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
               {/* Logged meals */}
               {data.loggedMeals.length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-sm font-semibold">Logged Meals</h3>
+                  <h3 className="mb-2 text-sm font-semibold">{t.calendar.dayDetail.mealsLogged}</h3>
                   <div className="space-y-2">
                     {data.loggedMeals.map((meal) => (
                       <div
@@ -102,7 +104,7 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
                         <div>
                           <p className="text-sm font-medium">{meal.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {meal.calories} kcal
+                            {meal.calories} {t.common.kcal}
                           </p>
                         </div>
                         <Badge variant="secondary" className="text-[10px]">
@@ -118,14 +120,14 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
               {data.plannedWorkout && (
                 <div>
                   <h3 className="mb-2 text-sm font-semibold">
-                    Workout: {data.plannedWorkout.name}
+                    {t.dashboard.workout.title}: {data.plannedWorkout.name}
                   </h3>
                   {data.workoutLogged ? (
                     <Badge
                       variant="default"
                       className="bg-green-600 text-white"
                     >
-                      Completed
+                      {t.calendar.dayDetail.statusCompleted}
                     </Badge>
                   ) : (
                     <div className="space-y-1">
@@ -141,7 +143,7 @@ export function DayDetail({ date, open, onOpenChange }: DayDetailProps) {
 
               {data.loggedMeals.length === 0 && !data.workoutLogged && (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  Nothing logged for this day.
+                  {t.common.noData}
                 </p>
               )}
             </>

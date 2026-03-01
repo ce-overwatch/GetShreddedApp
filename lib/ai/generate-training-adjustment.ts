@@ -1,5 +1,5 @@
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import { buildTrainingAdjustmentPrompt } from "@/lib/ai/prompts/training-adjustment";
 import {
@@ -7,6 +7,7 @@ import {
   type TrainingAdjustmentOutput,
 } from "@/lib/ai/schemas/training-adjustment";
 import { extractJSON } from "@/lib/ai/utils";
+import type { Locale } from "@/lib/i18n/config";
 
 interface ExercisePerformance {
   name: string;
@@ -38,14 +39,15 @@ interface GenerateTrainingAdjustmentInput {
 
 export async function generateTrainingAdjustment(
   input: GenerateTrainingAdjustmentInput,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<TrainingAdjustmentOutput> {
   const coachingTone =
     input.coachingTone && COACHING_TONE_PROMPTS[input.coachingTone]
       ? COACHING_TONE_PROMPTS[input.coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${coachingTone}`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${coachingTone}`;
   const userPrompt = buildTrainingAdjustmentPrompt(input);
 
   console.log(`[${requestId}] Sending training adjustment to AI...`);

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { useLocalPhoto } from "@/hooks/useLocalPhoto";
 import type { JournalEntry } from "@/lib/types/journal";
 
@@ -20,6 +21,7 @@ export function JournalEntryCard({
   selected,
   onSelect,
 }: JournalEntryCardProps) {
+  const { t } = useTranslations();
   // Load photo from local IndexedDB
   const { photoUrl: localPhoto } = useLocalPhoto(entry.id, entry.hasPhoto);
 
@@ -77,27 +79,27 @@ export function JournalEntryCard({
         <div className="flex flex-wrap gap-1.5">
           {entry.weight != null && (
             <Badge variant="secondary" className="text-xs">
-              {entry.weight} kg
+              {entry.weight} {t.common.kg}
             </Badge>
           )}
           {entry.bodyFat != null && (
             <Badge variant="secondary" className="text-xs">
-              {entry.bodyFat}% BF
+              {entry.bodyFat}%
             </Badge>
           )}
           {entry.waist != null && (
             <Badge variant="outline" className="text-xs">
-              Waist {entry.waist}cm
+              {t.checkin.form.waist} {entry.waist}{t.common.cm}
             </Badge>
           )}
           {entry.chest != null && (
             <Badge variant="outline" className="text-xs">
-              Chest {entry.chest}cm
+              {t.checkin.form.chest} {entry.chest}{t.common.cm}
             </Badge>
           )}
           {entry.arms != null && (
             <Badge variant="outline" className="text-xs">
-              Arms {entry.arms}cm
+              {t.checkin.form.arms} {entry.arms}{t.common.cm}
             </Badge>
           )}
         </div>

@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback, useReducer } from "react";
 import { X, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface CameraCaptureProps {
   open: boolean;
@@ -23,6 +24,7 @@ function reducer(_state: State, action: Action): State {
 }
 
 export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) {
+  const { t } = useTranslations();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -59,7 +61,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
         }
       } catch {
         if (!cancelled) {
-          dispatch({ type: "error", message: "Camera access denied. Please allow camera permissions." });
+          dispatch({ type: "error", message: t.meals.camera.permission });
         }
       }
     }
@@ -70,7 +72,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
       cancelled = true;
       stopStream();
     };
-  }, [open, stopStream]);
+  }, [open, stopStream, t.meals.camera.permission]);
 
   function handleCapture() {
     const video = videoRef.current;
@@ -96,7 +98,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
         <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
           <p className="text-sm text-white">{state.error}</p>
           <Button variant="secondary" onClick={onClose}>
-            Close
+            {t.common.close}
           </Button>
         </div>
       ) : (
@@ -143,7 +145,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
 
           {/* Instruction text */}
           <p className="absolute left-0 right-0 top-[18%] text-center text-sm font-medium text-white drop-shadow-lg">
-            Position your meal in the frame
+            {t.meals.snapLog.instructions}
           </p>
 
           {/* Hidden canvas for capture */}
@@ -159,7 +161,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
                 stopStream();
                 onClose();
               }}
-              aria-label="Cancel"
+              aria-label={t.common.cancel}
             >
               <X className="h-6 w-6" />
             </Button>
@@ -167,7 +169,7 @@ export function CameraCapture({ open, onCapture, onClose }: CameraCaptureProps) 
               type="button"
               onClick={handleCapture}
               className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-white/20 transition-colors hover:bg-white/40"
-              aria-label="Take photo"
+              aria-label={t.meals.snapLog.capture}
               data-testid="camera-capture-button"
             >
               <Camera className="h-7 w-7 text-white" />

@@ -13,8 +13,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function ForgotPasswordForm() {
+  const { t } = useTranslations();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -40,7 +42,7 @@ export function ForgotPasswordForm() {
         setSent(true);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.common.somethingWentWrong);
     } finally {
       setIsLoading(false);
     }
@@ -50,16 +52,15 @@ export function ForgotPasswordForm() {
     return (
       <Card>
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Check your email</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t.auth.forgotPassword.sentTitle}</CardTitle>
           <CardDescription>
-            If an account with that email exists, we&apos;ve sent a password reset link.
-            Check your inbox and spam folder.
+            {t.auth.forgotPassword.sentDescription}
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <Link href="/login" className="w-full">
             <Button variant="outline" className="w-full">
-              Back to login
+              {t.auth.forgotPassword.backToLogin}
             </Button>
           </Link>
         </CardFooter>
@@ -70,9 +71,9 @@ export function ForgotPasswordForm() {
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Reset password</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t.auth.forgotPassword.title}</CardTitle>
         <CardDescription>
-          Enter your email and we&apos;ll send you a reset link
+          {t.auth.forgotPassword.description}
         </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
@@ -83,11 +84,11 @@ export function ForgotPasswordForm() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.auth.forgotPassword.emailLabel}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.forgotPassword.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -102,12 +103,12 @@ export function ForgotPasswordForm() {
             disabled={isLoading}
             data-testid="forgot-submit"
           >
-            {isLoading ? "Sending..." : "Send reset link"}
+            {isLoading ? t.auth.forgotPassword.submitting : t.auth.forgotPassword.submit}
           </Button>
           <p className="text-center text-sm text-zinc-500">
-            Remember your password?{" "}
+            {t.auth.forgotPassword.rememberPassword}{" "}
             <Link href="/login" className="font-medium text-zinc-900 underline dark:text-zinc-100">
-              Sign in
+              {t.auth.forgotPassword.signIn}
             </Link>
           </p>
         </CardFooter>

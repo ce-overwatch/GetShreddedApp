@@ -12,21 +12,23 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { WeightTrendPoint } from "@/lib/types/insights";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface WeightTrendChartProps {
   data: WeightTrendPoint[];
 }
 
 export function WeightTrendChart({ data }: WeightTrendChartProps) {
+  const { t } = useTranslations();
   if (data.length === 0) {
     return (
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Weight & Body Fat Trend</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.insights.weight.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Complete weekly check-ins to see your weight and body fat trend.
+            {t.common.noData}
           </p>
         </CardContent>
       </Card>
@@ -36,10 +38,10 @@ export function WeightTrendChart({ data }: WeightTrendChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Weight & Body Fat Trend</CardTitle>
+        <CardTitle className="text-sm font-medium">{t.insights.weight.title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div aria-label="Weight and body fat percentage trend chart">
+        <div aria-label={t.insights.weight.title}>
         <ResponsiveContainer width="100%" height={250}>
           <LineChart data={data} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -61,7 +63,7 @@ export function WeightTrendChart({ data }: WeightTrendChartProps) {
               yAxisId="weight"
               type="monotone"
               dataKey="weight"
-              name="Weight (kg)"
+              name={`${t.profile.fields.weight} (${t.common.kg})`}
               stroke="hsl(var(--primary))"
               strokeWidth={2}
               dot={{ r: 4 }}
@@ -71,7 +73,7 @@ export function WeightTrendChart({ data }: WeightTrendChartProps) {
               yAxisId="bf"
               type="monotone"
               dataKey="bodyFat"
-              name="Body Fat (%)"
+              name={`${t.profile.fields.bodyFat}`}
               stroke="hsl(var(--destructive))"
               strokeWidth={2}
               dot={{ r: 4 }}

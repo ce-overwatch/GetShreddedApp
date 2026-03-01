@@ -6,12 +6,14 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { DailyActivityData } from "@/lib/types/activity";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 const GLASS_ML = 250;
 const TARGET_GLASSES = 8;
 const TARGET_ML = TARGET_GLASSES * GLASS_ML;
 
 export function WaterTracker() {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
 
   const { data } = useQuery<DailyActivityData | null>({
@@ -58,7 +60,7 @@ export function WaterTracker() {
       if (context?.prev !== undefined) {
         queryClient.setQueryData(["activity", "today"], context.prev);
       }
-      toast.error("Failed to update water");
+      toast.error(t.common.somethingWentWrong);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["activity", "today"] });
@@ -121,9 +123,9 @@ export function WaterTracker() {
         {/* Label + buttons */}
         <div className="flex flex-1 items-center justify-between">
           <div>
-            <p className="text-sm font-medium">Water</p>
+            <p className="text-sm font-medium">{t.dashboard.water.title}</p>
             <p className="text-xs text-muted-foreground">
-              {waterMl}ml of {TARGET_ML}ml
+              {waterMl}{t.common.ml} / {TARGET_ML}{t.common.ml}
             </p>
           </div>
           <div className="flex items-center gap-1">

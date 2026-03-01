@@ -11,14 +11,15 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import type { GeneratedProgram } from "./ProgramReviewStep";
 
 const REVISION_CHIPS = [
-  { label: "Calories / Macros", prompt: "I'd like to adjust the calorie and macro targets. " },
-  { label: "Meal Plan", prompt: "I'd like to change the meal plan. " },
-  { label: "Training Schedule", prompt: "I'd like to modify the training schedule. " },
-  { label: "Exercises", prompt: "I'd like to change some exercises. " },
-  { label: "Duration", prompt: "I'd like to adjust the program duration. " },
+  { key: "calories", prompt: "I'd like to adjust the calorie and macro targets. " },
+  { key: "mealPlan", prompt: "I'd like to change the meal plan. " },
+  { key: "trainingSchedule", prompt: "I'd like to modify the training schedule. " },
+  { key: "exercises", prompt: "I'd like to change some exercises. " },
+  { key: "duration", prompt: "I'd like to adjust the program duration. " },
 ] as const;
 
 interface ProgramRevisionSheetProps {
@@ -34,9 +35,18 @@ export function ProgramRevisionSheet({
   programId,
   onRevised,
 }: ProgramRevisionSheetProps) {
+  const { t } = useTranslations();
   const [text, setText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const chipLabels: Record<string, string> = {
+    calories: `${t.common.calories} / ${t.common.protein}`,
+    mealPlan: t.onboarding.programReview.nutritionPlan,
+    trainingSchedule: t.onboarding.trainingSchedule.title,
+    exercises: t.onboarding.programReview.trainingPlan,
+    duration: t.onboarding.programReview.weeks,
+  };
 
   const handleChipClick = (prompt: string) => {
     setText((prev) => (prev ? prev : prompt));
@@ -68,7 +78,7 @@ export function ProgramRevisionSheet({
       setText("");
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t.common.somethingWentWrong);
     } finally {
       setIsSubmitting(false);
     }
@@ -78,28 +88,28 @@ export function ProgramRevisionSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Request Changes</SheetTitle>
+          <SheetTitle>{t.onboarding.programRevision.title}</SheetTitle>
           <SheetDescription>
-            Tell the AI what you&apos;d like to change about your program.
+            {t.onboarding.programRevision.description}
           </SheetDescription>
         </SheetHeader>
         <div className="space-y-4 px-4 pb-6">
           <div className="flex flex-wrap gap-2">
             {REVISION_CHIPS.map((chip) => (
               <button
-                key={chip.label}
+                key={chip.key}
                 type="button"
                 className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                 onClick={() => handleChipClick(chip.prompt)}
                 disabled={isSubmitting}
               >
-                {chip.label}
+                {chipLabels[chip.key] ?? chip.key}
               </button>
             ))}
           </div>
 
           <Textarea
-            placeholder="Describe what you'd like to change..."
+            placeholder={t.onboarding.programRevision.placeholder}
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={4}
@@ -127,10 +137,10 @@ export function ProgramRevisionSheet({
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Revising Program...
+                {t.onboarding.programRevision.submitting}
               </>
             ) : (
-              "Submit Changes"
+              t.onboarding.programRevision.submit
             )}
           </Button>
         </div>

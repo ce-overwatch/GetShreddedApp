@@ -19,6 +19,7 @@ import {
   ACTIVITY_LEVEL_OPTIONS,
   type CreateActivityLogInput,
 } from "@/lib/types/activity";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface ActivityLogSheetProps {
   open: boolean;
@@ -33,6 +34,7 @@ export function ActivityLogSheet({
   currentLevel,
   currentSteps,
 }: ActivityLogSheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [selectedLevel, setSelectedLevel] = useState<string | null>(
     currentLevel ?? null
@@ -60,17 +62,17 @@ export function ActivityLogSheet({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["activity", "today"] });
-      toast.success("Activity logged");
+      toast.success(t.common.success);
       onOpenChange(false);
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to log activity");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
   function handleSubmit() {
     if (!selectedLevel) {
-      toast.error("Please select an activity level");
+      toast.error(t.dashboard.activity.activityLevel);
       return;
     }
     const data: CreateActivityLogInput = {
@@ -84,9 +86,9 @@ export function ActivityLogSheet({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Log Activity</SheetTitle>
+          <SheetTitle>{t.dashboard.activity.logActivity}</SheetTitle>
           <SheetDescription>
-            How active were you today outside of exercise?
+            {t.dashboard.activity.title}
           </SheetDescription>
         </SheetHeader>
 
@@ -128,7 +130,7 @@ export function ActivityLogSheet({
 
           {/* Steps input */}
           <div className="space-y-2">
-            <Label htmlFor="steps">Steps (optional)</Label>
+            <Label htmlFor="steps">{t.dashboard.activity.steps}</Label>
             <Input
               id="steps"
               type="number"
@@ -149,7 +151,7 @@ export function ActivityLogSheet({
             {mutation.isPending && (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             )}
-            Save Activity
+            {`${t.common.save} ${t.dashboard.activity.title}`}
           </Button>
         </div>
       </SheetContent>

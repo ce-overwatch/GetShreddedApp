@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DayOfWeek } from "@/lib/utils/date-helpers";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DAY_MAP: DayOfWeek[] = [
@@ -68,6 +69,7 @@ export function WeekCalendar({
   onSelectDate,
   onWeekChange,
 }: WeekCalendarProps) {
+  const { t } = useTranslations();
   const dates = getWeekDates(weekStart);
   const today = formatDateStr(new Date());
 
@@ -179,22 +181,22 @@ export function WeekCalendar({
       {/* Legend */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Meals logged
+          <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> {t.calendar.dayDetail.mealsLogged}
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-blue-500" /> Workout logged
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-500" /> {t.calendar.dayDetail.workoutStatus}
         </span>
         <span className="flex items-center gap-1">
-          <span className="font-medium text-primary">14</span> Training day
+          <span className="font-medium text-primary">14</span> {t.calendar.dayDetail.training}
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-green-500/50" /> On track
+          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-green-500/50" /> {t.calendar.legend.good}
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-amber-500/50" /> Partial
+          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-amber-500/50" /> {t.calendar.legend.partial}
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-red-500/50" /> Missed
+          <span className="h-2.5 w-2.5 rounded-sm ring-2 ring-red-500/50" /> {t.calendar.legend.missed}
         </span>
       </div>
     </div>

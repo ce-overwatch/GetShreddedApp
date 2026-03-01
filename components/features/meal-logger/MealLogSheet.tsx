@@ -8,6 +8,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { MealLogForm } from "./MealLogForm";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface MealLogSheetProps {
   open: boolean;
@@ -15,13 +16,15 @@ interface MealLogSheetProps {
 }
 
 export function MealLogSheet({ open, onOpenChange }: MealLogSheetProps) {
+  const { t } = useTranslations();
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Log a Meal</SheetTitle>
+          <SheetTitle>{t.meals.logSheet.title}</SheetTitle>
           <SheetDescription>
-            Enter the meal details and macros manually.
+            {t.meals.logSheet.manualDesc}
           </SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">

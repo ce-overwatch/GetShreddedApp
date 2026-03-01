@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ConsultationMessage } from "@/lib/types/consultation";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface ConsultationSheetProps {
   open: boolean;
@@ -39,6 +40,7 @@ export function ConsultationSheet({
   onOpenChange,
   type,
 }: ConsultationSheetProps) {
+  const { t } = useTranslations();
   const [messages, setMessages] = useState<ConsultationMessage[]>([]);
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -102,11 +104,8 @@ export function ConsultationSheet({
     }
   }
 
-  const title = type === "meal" ? "Ask about food" : "Ask about your workout";
-  const description =
-    type === "meal"
-      ? "Get nutrition advice based on your daily targets."
-      : "Get exercise guidance and workout tips.";
+  const title = t.consultation.title;
+  const description = t.consultation.placeholder;
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -130,7 +129,7 @@ export function ConsultationSheet({
               <div className="space-y-2 py-4">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Try asking:</span>
+                  <span>{t.consultation.examples.title}</span>
                 </div>
                 {SUGGESTED_PROMPTS[type].map((prompt) => (
                   <button
@@ -169,7 +168,7 @@ export function ConsultationSheet({
               <div className="flex justify-start">
                 <div className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-                  <span className="text-xs text-muted-foreground">Thinking...</span>
+                  <span className="text-xs text-muted-foreground">{t.consultation.sending}</span>
                 </div>
               </div>
             )}
@@ -181,11 +180,7 @@ export function ConsultationSheet({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={
-                type === "meal"
-                  ? "Ask about a food or meal..."
-                  : "Ask about an exercise..."
-              }
+              placeholder={t.consultation.placeholder}
               disabled={mutation.isPending}
               className="flex-1"
               data-testid="consultation-input"

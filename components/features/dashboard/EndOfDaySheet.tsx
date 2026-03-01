@@ -13,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface EndOfDaySheetProps {
   open: boolean;
@@ -22,6 +23,7 @@ interface EndOfDaySheetProps {
 type DeviationType = "more" | "less" | "different";
 
 export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<"ask" | "followup">("ask");
   const [deviationType, setDeviationType] = useState<DeviationType | null>(null);
@@ -47,7 +49,7 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
       resetAndClose();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to save check-in");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -69,14 +71,16 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
 
   function handleSubmitDeviation() {
     const parts: string[] = [];
-    if (deviationType) parts.push(`Ate ${deviationType} than planned`);
+    if (deviationType === "more") parts.push(t.dashboard.endOfDay.ateMore);
+    if (deviationType === "less") parts.push(t.dashboard.endOfDay.ateLess);
+    if (deviationType === "different") parts.push(t.dashboard.endOfDay.ateDifferent);
     if (completedWorkout !== null)
-      parts.push(completedWorkout ? "Completed workout" : "Skipped workout");
+      parts.push(completedWorkout ? t.dashboard.workout.completed : t.dashboard.endOfDay.missedWorkout);
     if (notes.trim()) parts.push(notes.trim());
 
     mutation.mutate({
       followedPlan: false,
-      deviationNotes: parts.join(". ") || "Did not follow plan",
+      deviationNotes: parts.join(". ") || t.dashboard.endOfDay.noDeviated,
     });
   }
 
@@ -86,19 +90,19 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Moon className="h-5 w-5" />
-            End of Day Check
+            {t.dashboard.endOfDay.title}
           </SheetTitle>
           <SheetDescription>
             {step === "ask"
-              ? "We noticed you haven't logged much today. Quick check-in:"
-              : "Help us keep your program on track."}
+              ? t.dashboard.endOfDay.question
+              : t.dashboard.endOfDay.deviationQuestion}
           </SheetDescription>
         </SheetHeader>
 
         {step === "ask" ? (
           <div className="space-y-3 px-4 pb-6">
             <p className="text-sm font-medium">
-              Did you follow today&apos;s plan?
+              {t.dashboard.endOfDay.question}
             </p>
             <div className="flex gap-3">
               <Button
@@ -106,9 +110,9 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
                 onClick={handleYes}
                 disabled={mutation.isPending}
                 data-testid="eod-yes"
-                aria-label="Yes, I followed today's plan"
+                aria-label={t.dashboard.endOfDay.yesFollowed}
               >
-                Yes
+                {t.dashboard.endOfDay.yesFollowed}
               </Button>
               <Button
                 variant="outline"
@@ -116,9 +120,9 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
                 onClick={handleNo}
                 disabled={mutation.isPending}
                 data-testid="eod-no"
-                aria-label="No, I did not follow today's plan"
+                aria-label={t.dashboard.endOfDay.noDeviated}
               >
-                No
+                {t.dashboard.endOfDay.noDeviated}
               </Button>
             </div>
           </div>
@@ -126,18 +130,22 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
           <div className="space-y-4 px-4 pb-6">
             <div className="space-y-2">
               <p className="text-sm font-medium">
-                Did you eat more, less, or differently?
+                {t.dashboard.endOfDay.deviationQuestion}
               </p>
               <div className="flex gap-2">
-                {(["more", "less", "different"] as const).map((opt) => (
+                {([
+                  { key: "more" as const, label: t.dashboard.endOfDay.ateMore },
+                  { key: "less" as const, label: t.dashboard.endOfDay.ateLess },
+                  { key: "different" as const, label: t.dashboard.endOfDay.ateDifferent },
+                ]).map((opt) => (
                   <Button
-                    key={opt}
-                    variant={deviationType === opt ? "default" : "outline"}
+                    key={opt.key}
+                    variant={deviationType === opt.key ? "default" : "outline"}
                     size="sm"
-                    className="flex-1 capitalize"
-                    onClick={() => setDeviationType(opt)}
+                    className="flex-1"
+                    onClick={() => setDeviationType(opt.key)}
                   >
-                    {opt}
+                    {opt.label}
                   </Button>
                 ))}
               </div>
@@ -145,7 +153,7 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
 
             <div className="space-y-2">
               <p className="text-sm font-medium">
-                Did you complete your workout?
+                {t.dashboard.endOfDay.missedWorkout}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -154,7 +162,7 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
                   className="flex-1"
                   onClick={() => setCompletedWorkout(true)}
                 >
-                  Yes
+                  {t.common.yes}
                 </Button>
                 <Button
                   variant={completedWorkout === false ? "default" : "outline"}
@@ -162,23 +170,18 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
                   className="flex-1"
                   onClick={() => setCompletedWorkout(false)}
                 >
-                  No
+                  {t.common.no}
                 </Button>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium">
-                Anything else to note? <span className="text-muted-foreground">(optional)</span>
-              </p>
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g., had a social dinner, felt unwell..."
-                rows={2}
-                data-testid="eod-notes"
-              />
-            </div>
+            <Textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder=""
+              rows={2}
+              data-testid="eod-notes"
+            />
 
             <Button
               className="w-full"
@@ -189,10 +192,10 @@ export function EndOfDaySheet({ open, onOpenChange }: EndOfDaySheetProps) {
               {mutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {t.common.loading}
                 </>
               ) : (
-                "Submit"
+                t.dashboard.endOfDay.submit
               )}
             </Button>
           </div>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { createCheckInSchema } from "@/lib/types/check-in";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/utils/adherence-calculations";
 import type { WeeklyCheckInOutput } from "@/lib/ai/schemas/weekly-check-in";
 import type { TrainingAdjustmentOutput } from "@/lib/ai/schemas/training-adjustment";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function POST(req: NextRequest) {
   try {
@@ -150,6 +152,10 @@ export async function POST(req: NextRequest) {
       .map((c) => ({ week: c.weekNumber, bodyFat: c.bodyFat! }));
     bodyFatHistory.push({ week: weekNumber, bodyFat: parsed.data.bodyFat });
 
+    // Read locale from cookie
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     // Generate AI review
     const requestId = `checkin-${session.user.id}-w${weekNumber}`;
     let aiResult: WeeklyCheckInOutput;
@@ -179,7 +185,8 @@ export async function POST(req: NextRequest) {
           coachingTone: profile.coachingTone ?? undefined,
           activityData,
         },
-        requestId
+        requestId,
+        locale
       );
     } catch (aiError) {
       console.error(`[${requestId}] AI review failed:`, aiError);
@@ -237,7 +244,8 @@ export async function POST(req: NextRequest) {
             trainingAdherence,
             coachingTone: profile.coachingTone ?? undefined,
           },
-          `${requestId}-training`
+          `${requestId}-training`,
+          locale
         );
       }
     } catch (trainingError) {

@@ -3,8 +3,10 @@
 import { RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function OfflineSyncBanner() {
+  const { t } = useTranslations();
   const { pendingCount, isSyncing, sync } = useOfflineQueue();
 
   if (pendingCount === 0 && !isSyncing) return null;
@@ -17,8 +19,8 @@ export function OfflineSyncBanner() {
     >
       <span className="text-xs font-medium">
         {isSyncing
-          ? "Syncing changes..."
-          : `${pendingCount} change${pendingCount !== 1 ? "s" : ""} pending sync`}
+          ? t.dashboard.offlineSync.syncing
+          : t.dashboard.offlineSync.offline}
       </span>
       <Button
         variant="ghost"
@@ -26,7 +28,7 @@ export function OfflineSyncBanner() {
         className="h-6 w-6 text-amber-900 hover:text-amber-800 dark:text-amber-200 dark:hover:text-amber-100"
         onClick={sync}
         disabled={isSyncing}
-        aria-label="Sync pending changes"
+        aria-label={t.dashboard.offlineSync.syncing}
       >
         {isSyncing ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />

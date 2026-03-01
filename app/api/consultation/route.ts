@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { formatDateForQuery, getDayOfWeek } from "@/lib/utils/date-helpers";
@@ -12,6 +13,7 @@ import { getNutritionForDay, getWorkoutForDay } from "@/lib/utils/program-plan-h
 import type { TrainingDay } from "@/lib/types/program";
 import { randomUUID } from "crypto";
 import { aiHighLimiter } from "@/lib/utils/rate-limit";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function POST(req: NextRequest) {
   const requestId = randomUUID().slice(0, 8);
@@ -69,6 +71,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     const todayNutrition = getNutritionForDay(program.nutritionPlan, program.trainingPlan, dayOfWeek);
     const todayWorkout: TrainingDay | null = getWorkoutForDay(program.trainingPlan, dayOfWeek);
     const coachingTone = profile?.coachingTone ?? null;
@@ -103,14 +108,16 @@ export async function POST(req: NextRequest) {
         question,
         { targets, consumed },
         coachingTone,
-        requestId
+        requestId,
+        locale
       );
     } else {
       answer = await generateWorkoutConsultation(
         question,
         { todayWorkout, experienceLevel: profile?.experienceLevel ?? null },
         coachingTone,
-        requestId
+        requestId,
+        locale
       );
     }
 

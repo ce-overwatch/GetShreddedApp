@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { ExerciseCard } from "./ExerciseCard";
 import { WorkoutSummary } from "./WorkoutSummary";
 import type { DaySummary } from "@/lib/types/program";
@@ -37,6 +38,7 @@ function buildExerciseLogs(workout: DaySummary["plannedWorkout"]): ExerciseLog[]
 }
 
 export function WorkoutSession() {
+  const { t } = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
   const startTimeRef = useRef(0);
@@ -122,7 +124,7 @@ export function WorkoutSession() {
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to save workout"
+        err instanceof Error ? err.message : t.common.somethingWentWrong
       );
     },
   });
@@ -162,9 +164,9 @@ export function WorkoutSession() {
   if (!data?.plannedWorkout) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-4">
-        <p className="text-muted-foreground">No workout planned for today.</p>
+        <p className="text-muted-foreground">{t.dashboard.workout.noWorkout}</p>
         <Button variant="outline" onClick={() => router.push("/home")}>
-          Back to Home
+          {t.common.back}
         </Button>
       </div>
     );
@@ -196,7 +198,7 @@ export function WorkoutSession() {
         <div>
           <h1 className="text-lg font-bold">{data.plannedWorkout.name}</h1>
           <p className="text-xs text-muted-foreground">
-            {exercises.length} exercises
+            {t.dashboard.workout.exercises.replace("{count}", String(exercises.length))}
           </p>
         </div>
       </div>
@@ -228,7 +230,7 @@ export function WorkoutSession() {
         {finishMutation.isPending && (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         )}
-        Finish Workout
+        {t.workouts.session.finishWorkout}
       </Button>
     </div>
   );

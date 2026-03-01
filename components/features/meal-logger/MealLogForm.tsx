@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/form";
 import { createMealLogSchema, type CreateMealLogInput } from "@/lib/types/meal";
 import { PostLogFeedback } from "./PostLogFeedback";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface DailySummary {
   calorieTarget: number;
@@ -42,6 +43,7 @@ interface MealLogFormProps {
 }
 
 export function MealLogForm({ onSuccess }: MealLogFormProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [logResult, setLogResult] = useState<{ calories: number; protein: number; dailySummary: DailySummary } | null>(null);
 
@@ -71,7 +73,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
-      toast.success("Meal logged");
+      toast.success(t.meals.feedback.title);
       if (data.dailySummary) {
         setLogResult({
           calories: data.mealLog.calories,
@@ -84,7 +86,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
       }
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to log meal");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -100,7 +102,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Meal name</FormLabel>
+              <FormLabel>{t.meals.logForm.itemName}</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Grilled chicken salad" {...field} />
               </FormControl>
@@ -114,7 +116,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
           name="mealType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Type</FormLabel>
+              <FormLabel>{t.meals.logForm.mealType}</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -122,10 +124,10 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="BREAKFAST">Breakfast</SelectItem>
-                  <SelectItem value="LUNCH">Lunch</SelectItem>
-                  <SelectItem value="DINNER">Dinner</SelectItem>
-                  <SelectItem value="SNACK">Snack</SelectItem>
+                  <SelectItem value="BREAKFAST">{t.meals.logForm.breakfast}</SelectItem>
+                  <SelectItem value="LUNCH">{t.meals.logForm.lunch}</SelectItem>
+                  <SelectItem value="DINNER">{t.meals.logForm.dinner}</SelectItem>
+                  <SelectItem value="SNACK">{t.meals.logForm.snack}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -139,7 +141,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
             name="calories"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Calories</FormLabel>
+                <FormLabel>{t.meals.logForm.calories}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -157,7 +159,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
             name="protein"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Protein (g)</FormLabel>
+                <FormLabel>{t.meals.logForm.protein}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -175,7 +177,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
             name="carbs"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Carbs (g)</FormLabel>
+                <FormLabel>{t.meals.logForm.carbs}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -193,7 +195,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
             name="fat"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Fat (g)</FormLabel>
+                <FormLabel>{t.meals.logForm.fat}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -241,7 +243,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
                 onSuccess?.();
               }}
             >
-              Done
+              {t.common.done}
             </Button>
           </>
         ) : (
@@ -252,7 +254,7 @@ export function MealLogForm({ onSuccess }: MealLogFormProps) {
             data-testid="submit-meal"
           >
             {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Log Meal
+            {t.meals.logForm.submit}
           </Button>
         )}
       </form>

@@ -1,9 +1,10 @@
 import { chatCompletionWithImage } from "@/lib/ai/client";
 import type { MultimodalMessage } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { buildMealRecognitionPrompt } from "@/lib/ai/prompts/meal-recognition";
 import { mealRecognitionOutputSchema, type MealRecognitionOutput } from "@/lib/ai/schemas/meal-recognition";
 import type { MacroTotals } from "@/lib/types/program";
+import type { Locale } from "@/lib/i18n/config";
 
 function extractJSON(text: string): string {
   const codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -23,9 +24,10 @@ interface RecognitionContext {
 export async function generateMealRecognition(
   imageBase64: string,
   context: RecognitionContext,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<MealRecognitionOutput> {
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\nYou are analyzing a food photo to identify items and estimate their nutritional content. Be accurate with portion estimates and macronutrient calculations.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\nYou are analyzing a food photo to identify items and estimate their nutritional content. Be accurate with portion estimates and macronutrient calculations.`;
   const userPrompt = buildMealRecognitionPrompt(context);
 
   console.log(`[${requestId}] Sending meal recognition request to AI...`);

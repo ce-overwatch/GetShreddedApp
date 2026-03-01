@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { MealHistoryItem } from "@/lib/types/meal";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { PostLogFeedback } from "./PostLogFeedback";
 
 interface DailySummary {
@@ -33,6 +34,7 @@ interface QuickAddSheetProps {
 }
 
 export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [logResult, setLogResult] = useState<{ calories: number; protein: number; dailySummary: DailySummary } | null>(null);
 
@@ -68,7 +70,7 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
-      toast.success("Meal logged");
+      toast.success(t.meals.feedback.title);
       if (data.dailySummary) {
         setLogResult({
           calories: data.mealLog.calories,
@@ -80,7 +82,7 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
       }
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to log meal");
+      toast.error(err.message || t.common.somethingWentWrong);
     },
   });
 
@@ -88,9 +90,9 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Quick Add</SheetTitle>
+          <SheetTitle>{t.meals.quickAdd.title}</SheetTitle>
           <SheetDescription>
-            Re-log a recent meal with one tap.
+            {t.meals.quickAdd.recentMeals}
           </SheetDescription>
         </SheetHeader>
         <div className="space-y-2 px-4 pb-6">
@@ -102,7 +104,7 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
 
           {!logResult && !isLoading && (!items || items.length === 0) && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No recent meals found. Log some meals first!
+              {t.meals.quickAdd.noHistory}
             </p>
           )}
 
@@ -137,7 +139,7 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
                   onOpenChange(false);
                 }}
               >
-                Done
+                {t.common.done}
               </Button>
             </div>
           )}
@@ -154,8 +156,8 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{item.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {item.avgCalories} kcal &middot; P {item.avgProtein}g &middot; C{" "}
-                  {item.avgCarbs}g &middot; F {item.avgFat}g
+                  {item.avgCalories} {t.common.kcal} &middot; P {item.avgProtein}{t.common.grams} &middot; C{" "}
+                  {item.avgCarbs}{t.common.grams} &middot; F {item.avgFat}{t.common.grams}
                 </p>
               </div>
               <div className="ml-3 flex shrink-0 items-center gap-2">

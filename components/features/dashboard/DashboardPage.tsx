@@ -21,6 +21,7 @@ import { CheckInSheet } from "@/components/features/check-in/CheckInSheet";
 import { SnapLogSheet } from "@/components/features/meal-logger/SnapLogSheet";
 import type { DailyActivityData } from "@/lib/types/activity";
 import type { DaySummary, MissedWorkout } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 async function fetchToday(date?: string): Promise<DaySummary> {
   const params = date ? `?date=${date}` : "";
@@ -31,6 +32,7 @@ async function fetchToday(date?: string): Promise<DaySummary> {
 }
 
 export function DashboardPage() {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [snapLogOpen, setSnapLogOpen] = useState(false);
@@ -148,7 +150,7 @@ export function DashboardPage() {
           </p>
         </div>
         <Badge variant={data.isTrainingDay ? "default" : "secondary"}>
-          {data.isTrainingDay ? "Training Day" : "Rest Day"}
+          {data.isTrainingDay ? t.onboarding.programReview.trainingDay : t.dashboard.workout.restDay}
         </Badge>
       </div>
 
@@ -162,9 +164,9 @@ export function DashboardPage() {
           <CardContent className="flex items-center gap-3 p-3">
             <ClipboardCheck className="h-5 w-5 text-primary" />
             <div className="flex-1">
-              <p className="text-sm font-medium">Weekly Check-in Due</p>
+              <p className="text-sm font-medium">{t.checkin.sheet.title}</p>
               <p className="text-xs text-muted-foreground">
-                Log your weight and body fat to get AI coaching feedback
+                {t.checkin.sheet.description}
               </p>
             </div>
           </CardContent>
@@ -244,7 +246,7 @@ export function DashboardPage() {
         data-testid="snap-log-fab"
       >
         <Camera className="h-6 w-6" />
-        <span className="sr-only">Snap & Log</span>
+        <span className="sr-only">{t.dashboard.snapLog}</span>
       </Button>
 
       <SnapLogSheet open={snapLogOpen} onOpenChange={setSnapLogOpen} />

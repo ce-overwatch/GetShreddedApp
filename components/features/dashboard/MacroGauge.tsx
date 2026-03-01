@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { macroPercentage } from "@/lib/utils/macro-calculations";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface MacroGaugeProps {
   label: string;
@@ -20,6 +21,7 @@ export function MacroGauge({
   color,
   size = "sm",
 }: MacroGaugeProps) {
+  const { t } = useTranslations();
   const pct = macroPercentage(consumed, target);
   const remaining = Math.max(0, target - consumed);
   const isOver = consumed > target;
@@ -80,7 +82,7 @@ export function MacroGauge({
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {size === "sm" && (
         <span className="text-[10px] tabular-nums text-muted-foreground">
-          {remaining}{unit} left
+          {remaining}{unit} {t.common.remaining.toLowerCase()}
         </span>
       )}
     </div>

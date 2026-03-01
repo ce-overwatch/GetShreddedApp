@@ -12,21 +12,23 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MacroAdherenceWeek } from "@/lib/types/insights";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface MacroAdherenceChartProps {
   data: MacroAdherenceWeek[];
 }
 
 export function MacroAdherenceChart({ data }: MacroAdherenceChartProps) {
+  const { t } = useTranslations();
   if (data.length === 0) {
     return (
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Weekly Calories: Target vs Actual</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.insights.macros.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Log meals throughout the week to see your calorie adherence.
+            {t.common.noData}
           </p>
         </CardContent>
       </Card>
@@ -36,10 +38,10 @@ export function MacroAdherenceChart({ data }: MacroAdherenceChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Weekly Calories: Target vs Actual</CardTitle>
+        <CardTitle className="text-sm font-medium">{t.insights.macros.title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div aria-label="Weekly calories target versus actual bar chart">
+        <div aria-label={t.insights.macros.title}>
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={data} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -49,13 +51,13 @@ export function MacroAdherenceChart({ data }: MacroAdherenceChartProps) {
             <Legend />
             <Bar
               dataKey="targetCalories"
-              name="Target"
+              name={t.common.target}
               fill="hsl(var(--muted-foreground))"
               radius={[2, 2, 0, 0]}
             />
             <Bar
               dataKey="actualCalories"
-              name="Actual"
+              name={t.common.actual}
               fill="hsl(var(--primary))"
               radius={[2, 2, 0, 0]}
             />

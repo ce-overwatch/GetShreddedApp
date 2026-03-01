@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/config";
+
 export const BASE_SYSTEM_PROMPT = `You are an expert AI body recomposition coach for GetShreddedApp. You create personalized nutrition and training programs based on sports nutrition science and exercise physiology principles.
 
 ## Safety Boundaries (STRICT — never violate these)
@@ -26,3 +28,18 @@ export const BASE_SYSTEM_PROMPT = `You are an expert AI body recomposition coach
 - Base calorie calculations on evidence-based formulas (Mifflin-St Jeor, adjusted for activity)
 - Set protein at 1.6-2.2g per kg of bodyweight for body recomposition
 `;
+
+const LOCALE_INSTRUCTIONS: Record<Locale, string> = {
+  en: "",
+  ru: `
+
+## Language Instruction
+Always respond in Russian. Use Russian for all text content including meal names, coaching notes, weekly summaries, and feedback. Keep exercise names in English with a Russian translation in parentheses on first mention (e.g., "Bench Press (Жим лёжа)"). JSON keys must remain in English.`,
+};
+
+/**
+ * Build a complete system prompt with optional locale-specific instructions.
+ */
+export function buildSystemPrompt(locale: Locale = "en"): string {
+  return BASE_SYSTEM_PROMPT + LOCALE_INSTRUCTIONS[locale];
+}

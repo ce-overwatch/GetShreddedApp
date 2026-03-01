@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { formatDateForQuery, getDayOfWeek } from "@/lib/utils/date-helpers";
@@ -7,6 +8,7 @@ import { generateMealRecognition } from "@/lib/ai/generate-meal-recognition";
 import { getNutritionForDay } from "@/lib/utils/program-plan-helpers";
 import { randomUUID } from "crypto";
 import { aiHighLimiter } from "@/lib/utils/rate-limit";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4MB
 
@@ -98,9 +100,12 @@ export async function POST(req: NextRequest) {
       }))
     );
 
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     console.log(`[${requestId}] Meal recognition request from user ${session.user.id}`);
 
-    const result = await generateMealRecognition(image, { targets, consumed }, requestId);
+    const result = await generateMealRecognition(image, { targets, consumed }, requestId, locale);
 
     return NextResponse.json({ success: true, data: result });
   } catch (error) {

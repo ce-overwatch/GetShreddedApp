@@ -34,6 +34,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useNotifications } from "@/hooks/useNotifications";
 import { updateProfileSchema, type UpdateProfileInput, type ProfileData } from "@/lib/types/profile";
+import { useTranslations } from "@/lib/i18n/useTranslations";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 async function fetchProfile(): Promise<ProfileData> {
   const res = await fetch("/api/profile");
@@ -53,13 +55,14 @@ async function patchProfile(data: UpdateProfileInput) {
   return json.data;
 }
 
-const COACHING_TONES = [
-  { value: "SCIENCE_COACH", label: "Science Coach", desc: "Evidence-based, analytical" },
-  { value: "MOTIVATIONAL_TRAINER", label: "Motivational Trainer", desc: "Energetic, encouraging" },
-  { value: "CALM_MENTOR", label: "Calm Mentor", desc: "Supportive, patient" },
-] as const;
-
 export function ProfilePage() {
+  const { t } = useTranslations();
+
+  const COACHING_TONES = [
+    { value: "SCIENCE_COACH" as const, label: t.onboarding.constants.coachingTones.SCIENCE_COACH.label, desc: t.onboarding.constants.coachingTones.SCIENCE_COACH.description },
+    { value: "MOTIVATIONAL_TRAINER" as const, label: t.onboarding.constants.coachingTones.MOTIVATIONAL_TRAINER.label, desc: t.onboarding.constants.coachingTones.MOTIVATIONAL_TRAINER.description },
+    { value: "CALM_MENTOR" as const, label: t.onboarding.constants.coachingTones.CALM_MENTOR.label, desc: t.onboarding.constants.coachingTones.CALM_MENTOR.description },
+  ];
   const queryClient = useQueryClient();
 
   const { data, isLoading, error } = useQuery({
@@ -70,11 +73,11 @@ export function ProfilePage() {
   const toneMutation = useMutation({
     mutationFn: patchProfile,
     onSuccess: () => {
-      toast.success("Coaching tone updated");
+      toast.success(t.common.success);
       queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to update");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -94,10 +97,10 @@ export function ProfilePage() {
       URL.revokeObjectURL(url);
     },
     onSuccess: () => {
-      toast.success("Data exported successfully");
+      toast.success(t.common.success);
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to export data");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -112,7 +115,7 @@ export function ProfilePage() {
       signOut({ callbackUrl: "/login" });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to invalidate sessions");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -127,7 +130,7 @@ export function ProfilePage() {
       signOut({ callbackUrl: "/login" });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to delete account");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -154,7 +157,7 @@ export function ProfilePage() {
     return (
       <div className="flex h-64 items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Failed to load profile"}
+          {error instanceof Error ? error.message : t.common.somethingWentWrong}
         </p>
       </div>
     );
@@ -177,7 +180,7 @@ export function ProfilePage() {
           <AvatarFallback className="text-lg">{initials}</AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-xl font-bold">{data.user.name || "User"}</h1>
+          <h1 className="text-xl font-bold">{data.user.name || t.profile.fields.name}</h1>
           <p className="text-sm text-muted-foreground">{data.user.email}</p>
           <p className="text-xs text-muted-foreground">
             Member since {new Date(data.user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
@@ -190,26 +193,26 @@ export function ProfilePage() {
       {/* Physical Stats */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Physical Stats</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.profile.sections.physicalStats}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <StatItem label="Height" value={data.profile.height ? `${data.profile.height} cm` : "—"} />
-            <StatItem label="Weight" value={
+            <StatItem label={t.profile.fields.height} value={data.profile.height ? `${data.profile.height} ${t.common.cm}` : "—"} />
+            <StatItem label={t.profile.fields.weight} value={
               data.latestHealth?.weight
-                ? `${data.latestHealth.weight} kg`
+                ? `${data.latestHealth.weight} ${t.common.kg}`
                 : data.profile.weight
-                  ? `${data.profile.weight} kg`
+                  ? `${data.profile.weight} ${t.common.kg}`
                   : "—"
             } />
-            <StatItem label="Body Fat" value={
+            <StatItem label={t.profile.fields.bodyFat} value={
               data.latestHealth?.bodyFat
                 ? `${data.latestHealth.bodyFat}%`
                 : data.profile.bodyFat
                   ? `${data.profile.bodyFat}%`
                   : "—"
             } />
-            <StatItem label="Age" value={data.profile.age ? `${data.profile.age}` : "—"} />
+            <StatItem label={t.profile.fields.age} value={data.profile.age ? `${data.profile.age}` : "—"} />
           </div>
         </CardContent>
       </Card>
@@ -223,7 +226,7 @@ export function ProfilePage() {
       {/* Coaching Tone */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Coaching Tone</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.profile.sections.coachingTone}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {COACHING_TONES.map((tone) => (
@@ -242,7 +245,7 @@ export function ProfilePage() {
                 <p className="text-xs text-muted-foreground">{tone.desc}</p>
               </div>
               {data.profile.coachingTone === tone.value && (
-                <span className="text-xs font-medium text-primary">Active</span>
+                <span className="text-xs font-medium text-primary">{t.common.completed}</span>
               )}
             </button>
           ))}
@@ -252,34 +255,44 @@ export function ProfilePage() {
       {/* Notifications */}
       <NotificationsCard />
 
+      {/* Language */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium">{t.profile.sections.language}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LanguageSwitcher />
+        </CardContent>
+      </Card>
+
       {/* Program Summary */}
       {data.activeProgram && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Active Program</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.profile.sections.preferences}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium">{data.activeProgram.name}</span>
               <span className="text-muted-foreground">
-                Week {data.activeProgram.currentWeek} / {data.activeProgram.durationWeeks}
+                {t.common.week} {data.activeProgram.currentWeek} / {data.activeProgram.durationWeeks}
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-xs text-muted-foreground">Calories</p>
+                <p className="text-xs text-muted-foreground">{t.common.calories}</p>
                 <p className="font-medium">{data.activeProgram.dailyCalories}</p>
               </div>
               <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-xs text-muted-foreground">Protein</p>
+                <p className="text-xs text-muted-foreground">{t.common.protein}</p>
                 <p className="font-medium">{data.activeProgram.proteinGrams}g</p>
               </div>
               <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-xs text-muted-foreground">Carbs</p>
+                <p className="text-xs text-muted-foreground">{t.common.carbs}</p>
                 <p className="font-medium">{data.activeProgram.carbsGrams}g</p>
               </div>
               <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-xs text-muted-foreground">Fat</p>
+                <p className="text-xs text-muted-foreground">{t.common.fat}</p>
                 <p className="font-medium">{data.activeProgram.fatGrams}g</p>
               </div>
             </div>
@@ -290,7 +303,7 @@ export function ProfilePage() {
       {/* Data & Security */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Data & Security</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.profile.sections.dataPrivacy}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Button
@@ -305,7 +318,7 @@ export function ProfilePage() {
             ) : (
               <Download className="mr-2 h-4 w-4" />
             )}
-            Download My Data
+            {t.profile.actions.exportData}
           </Button>
           <Button
             variant="outline"
@@ -319,7 +332,7 @@ export function ProfilePage() {
             ) : (
               <ShieldX className="mr-2 h-4 w-4" />
             )}
-            Sign Out Everywhere
+            {t.profile.actions.signOut}
           </Button>
         </CardContent>
       </Card>
@@ -332,18 +345,18 @@ export function ProfilePage() {
         data-testid="sign-out-button"
       >
         <LogOut className="mr-2 h-4 w-4" />
-        Sign Out
+        {t.profile.actions.signOut}
       </Button>
 
       {/* Delete Account */}
       <Separator />
       <Card className="border-destructive/50">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-destructive">Delete Account</CardTitle>
+          <CardTitle className="text-sm font-medium text-destructive">{t.profile.deleteAccount.title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Your account will be deactivated and all health data permanently removed. This cannot be undone.
+            {t.profile.deleteAccount.description}
           </p>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -354,20 +367,18 @@ export function ProfilePage() {
                 data-testid="delete-account-button"
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Account
+                {t.profile.deleteAccount.title}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogTitle>{t.profile.deleteAccount.title}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete all your data including meal logs,
-                  workout logs, weekly check-ins, health entries, and your
-                  program. This action cannot be undone.
+                  {t.profile.deleteAccount.description}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => deleteMutation.mutate()}
                   disabled={deleteMutation.isPending}
@@ -377,7 +388,7 @@ export function ProfilePage() {
                   {deleteMutation.isPending ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : null}
-                  Yes, delete my account
+                  {t.profile.deleteAccount.submit}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -398,6 +409,7 @@ function StatItem({ label, value }: { label: string; value: string }) {
 }
 
 function NotificationsCard() {
+  const { t } = useTranslations();
   const { permission, isSubscribed, isLoading, supported, subscribe, unsubscribe } =
     useNotifications();
 
@@ -406,16 +418,16 @@ function NotificationsCard() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Notifications</CardTitle>
+        <CardTitle className="text-sm font-medium">{t.profile.sections.notifications}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-muted-foreground" />
             <div>
-              <p className="text-sm font-medium">Morning Plan Summary</p>
+              <p className="text-sm font-medium">{t.profile.notifications.morningReminder}</p>
               <p className="text-xs text-muted-foreground">
-                Daily notification with your targets and workout
+                {t.profile.notifications.eveningCheckIn}
               </p>
             </div>
           </div>
@@ -431,7 +443,7 @@ function NotificationsCard() {
         </div>
         {permission === "denied" && (
           <p className="text-xs text-destructive">
-            Notifications are blocked by your browser. Please enable them in your browser settings.
+            {t.common.somethingWentWrong}
           </p>
         )}
       </CardContent>
@@ -446,6 +458,7 @@ function GoalsCard({
   targetBodyFat: number | null;
   targetWeight: number | null;
 }) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
 
   const form = useForm<UpdateProfileInput>({
@@ -459,18 +472,18 @@ function GoalsCard({
   const mutation = useMutation({
     mutationFn: patchProfile,
     onSuccess: () => {
-      toast.success("Goals updated");
+      toast.success(t.common.success);
       queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to update");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Goals</CardTitle>
+        <CardTitle className="text-sm font-medium">{t.profile.sections.goalSettings}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -484,7 +497,7 @@ function GoalsCard({
                 name="targetBodyFat"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs">Target Body Fat (%)</FormLabel>
+                    <FormLabel className="text-xs">{t.profile.fields.targetBodyFat}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -503,7 +516,7 @@ function GoalsCard({
                 name="targetWeight"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs">Target Weight (kg)</FormLabel>
+                    <FormLabel className="text-xs">{t.profile.fields.targetWeight}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -526,7 +539,7 @@ function GoalsCard({
               {mutation.isPending ? (
                 <Loader2 className="mr-1 h-3 w-3 animate-spin" />
               ) : null}
-              Save Goals
+              {t.common.save}
             </Button>
           </form>
         </Form>

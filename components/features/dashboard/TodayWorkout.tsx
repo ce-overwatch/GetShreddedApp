@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConsultationSheet } from "@/components/features/consultation/ConsultationSheet";
 import type { TrainingDay } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface TodayWorkoutProps {
   workout: TrainingDay | null;
@@ -14,6 +15,7 @@ interface TodayWorkoutProps {
 }
 
 export function TodayWorkout({ workout, workoutLogged }: TodayWorkoutProps) {
+  const { t } = useTranslations();
   const [consultOpen, setConsultOpen] = useState(false);
 
   if (!workout) {
@@ -24,9 +26,9 @@ export function TodayWorkout({ workout, workoutLogged }: TodayWorkoutProps) {
             <Moon className="h-5 w-5 text-muted-foreground" />
           </div>
           <div>
-            <p className="font-medium">Rest Day</p>
+            <p className="font-medium">{t.dashboard.workout.restDay}</p>
             <p className="text-sm text-muted-foreground">
-              Recovery is part of the plan
+              {t.dashboard.workout.restDayDescription}
             </p>
           </div>
         </CardContent>
@@ -43,7 +45,7 @@ export function TodayWorkout({ workout, workoutLogged }: TodayWorkoutProps) {
           </div>
           <div className="flex-1">
             <p className="font-medium">{workout.name}</p>
-            <p className="text-sm text-green-600">Completed</p>
+            <p className="text-sm text-green-600">{t.dashboard.workout.completed}</p>
           </div>
         </CardContent>
       </Card>
@@ -54,7 +56,7 @@ export function TodayWorkout({ workout, workoutLogged }: TodayWorkoutProps) {
     <>
       <Card data-testid="today-workout">
         <CardHeader className="flex-row items-center justify-between pb-3">
-          <CardTitle className="text-base">Workout</CardTitle>
+          <CardTitle className="text-base">{t.dashboard.workout.title}</CardTitle>
           <div className="flex items-center gap-1">
             <Button
               size="sm"
@@ -63,12 +65,12 @@ export function TodayWorkout({ workout, workoutLogged }: TodayWorkoutProps) {
               data-testid="workout-ask-ai-button"
             >
               <MessageCircle className="mr-1 h-4 w-4" />
-              Ask AI
+              {t.consultation.title}
             </Button>
             <Button size="sm" asChild data-testid="start-workout-button">
               <Link href="/workout">
                 <Dumbbell className="mr-1 h-4 w-4" />
-                Start Workout
+                {t.dashboard.workout.startWorkout}
               </Link>
             </Button>
           </div>

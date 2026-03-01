@@ -11,6 +11,7 @@ import { QuickAddSheet } from "@/components/features/meal-logger/QuickAddSheet";
 import { BarcodeSheet } from "@/components/features/meal-logger/BarcodeSheet";
 import { FoodSearchSheet } from "@/components/features/meal-logger/FoodSearchSheet";
 import type { PlannedMeal, LoggedMeal } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface TodayMealsProps {
   plannedMeals: PlannedMeal[];
@@ -18,6 +19,7 @@ interface TodayMealsProps {
 }
 
 export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
+  const { t } = useTranslations();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [consultOpen, setConsultOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -29,7 +31,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
       <Card data-testid="today-meals">
         <CardHeader className="space-y-2 pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Meals</CardTitle>
+            <CardTitle className="text-base">{t.dashboard.meals.title}</CardTitle>
             <Button
               size="sm"
               variant="outline"
@@ -37,7 +39,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
               data-testid="log-meal-button"
             >
               <Plus className="mr-1 h-4 w-4" />
-              Log Meal
+              {t.dashboard.logMeal}
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -66,7 +68,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
               data-testid="meal-ask-ai-button"
             >
               <MessageCircle className="mr-1 h-4 w-4" />
-              Ask AI
+              {t.consultation.title}
             </Button>
             <Button
               size="sm"
@@ -75,7 +77,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
               data-testid="quick-add-button"
             >
               <History className="mr-1 h-4 w-4" />
-              Quick Add
+              {t.meals.quickAdd.title}
             </Button>
           </div>
         </CardHeader>
@@ -84,8 +86,8 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
             <div className="flex flex-col items-center gap-3 py-4 text-center">
               <UtensilsCrossed className="h-10 w-10 text-muted-foreground/40" />
               <div>
-                <p className="text-sm font-medium text-muted-foreground">No meals planned or logged yet</p>
-                <p className="text-xs text-muted-foreground">Start tracking to see your daily nutrition breakdown</p>
+                <p className="text-sm font-medium text-muted-foreground">{t.dashboard.meals.noMeals}</p>
+                <p className="text-xs text-muted-foreground">{t.dashboard.meals.addMeal}</p>
               </div>
               <Button
                 size="sm"
@@ -93,7 +95,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
                 onClick={() => setSheetOpen(true)}
               >
                 <Plus className="mr-1.5 h-4 w-4" />
-                Log First Meal
+                {t.dashboard.logMeal}
               </Button>
             </div>
           )}
@@ -106,8 +108,8 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
               <div>
                 <p className="text-sm font-medium">{meal.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {meal.calories} kcal &middot; P {Math.round(meal.protein)}g &middot; C{" "}
-                  {Math.round(meal.carbs)}g &middot; F {Math.round(meal.fat)}g
+                  {meal.calories} {t.common.kcal} &middot; P {Math.round(meal.protein)}{t.common.grams} &middot; C{" "}
+                  {Math.round(meal.carbs)}{t.common.grams} &middot; F {Math.round(meal.fat)}{t.common.grams}
                 </p>
               </div>
               <Badge variant="secondary" className="text-[10px]">
@@ -129,7 +131,7 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
                   <div>
                     <p className="text-sm">{meal.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {meal.calories} kcal &middot; P {meal.protein}g
+                      {meal.calories} {t.common.kcal} &middot; P {meal.protein}{t.common.grams}
                     </p>
                   </div>
                   <Badge variant="outline" className="text-[10px]">

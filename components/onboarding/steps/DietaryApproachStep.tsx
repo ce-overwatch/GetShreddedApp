@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { OptionCardGrid } from "@/components/onboarding/OptionCardGrid";
 import { DIETARY_APPROACHES } from "@/lib/constants/onboarding";
+import { useTranslations } from "@/lib/i18n/useTranslations";
+import { translateOptions } from "@/lib/i18n/helpers";
 import type { OnboardingData } from "@/lib/types/onboarding";
 
 interface DietaryApproachStepProps {
@@ -14,19 +16,22 @@ interface DietaryApproachStepProps {
 }
 
 export function DietaryApproachStep({ data, onUpdate, onNext, onBack }: DietaryApproachStepProps) {
+  const { t } = useTranslations();
   const isValid = data.dietaryApproach !== null;
+
+  const translatedApproaches = translateOptions(DIETARY_APPROACHES, t.onboarding.constants.dietaryApproaches);
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold">Dietary Approach</h2>
-        <p className="text-zinc-500">How would you like to manage your nutrition?</p>
+        <h2 className="text-2xl font-bold">{t.onboarding.dietaryApproach.title}</h2>
+        <p className="text-zinc-500">{t.onboarding.dietaryApproach.description}</p>
       </div>
 
       <div className="space-y-3">
-        <Label className="text-base font-semibold">Choose your approach</Label>
+        <Label className="text-base font-semibold">{t.onboarding.dietaryApproach.description}</Label>
         <OptionCardGrid
-          options={DIETARY_APPROACHES}
+          options={translatedApproaches}
           selected={data.dietaryApproach ? [data.dietaryApproach] : []}
           onToggle={(value) => onUpdate("dietaryApproach", value)}
           multiSelect={false}
@@ -36,10 +41,10 @@ export function DietaryApproachStep({ data, onUpdate, onNext, onBack }: DietaryA
 
       <div className="flex gap-3">
         <Button variant="outline" onClick={onBack} className="flex-1">
-          Back
+          {t.common.back}
         </Button>
         <Button onClick={onNext} disabled={!isValid} className="flex-1" data-testid="onboarding-next">
-          Continue
+          {t.common.next}
         </Button>
       </div>
     </div>

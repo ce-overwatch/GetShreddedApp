@@ -9,6 +9,8 @@ import {
   EXPERIENCE_LEVELS,
   EXERCISE_TYPES,
 } from "@/lib/constants/onboarding";
+import { useTranslations } from "@/lib/i18n/useTranslations";
+import { translateOptions } from "@/lib/i18n/helpers";
 import type { OnboardingData } from "@/lib/types/onboarding";
 
 interface ActivityStepProps {
@@ -20,24 +22,29 @@ interface ActivityStepProps {
 }
 
 export function ActivityStep({ data, onUpdate, onToggle, onNext, onBack }: ActivityStepProps) {
+  const { t } = useTranslations();
   const isValid =
     data.activityLevel &&
     data.experienceLevel &&
     data.exerciseFrequency !== null &&
     data.exerciseTypes.length > 0;
 
+  const translatedActivityLevels = translateOptions(ACTIVITY_LEVELS, t.onboarding.constants.activityLevels);
+  const translatedExperienceLevels = translateOptions(EXPERIENCE_LEVELS, t.onboarding.constants.experienceLevels);
+  const translatedExerciseTypes = translateOptions(EXERCISE_TYPES, t.onboarding.constants.exerciseTypes);
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold">Activity & Exercise</h2>
-        <p className="text-zinc-500">Tell us about your current activity level and exercise habits.</p>
+        <h2 className="text-2xl font-bold">{t.onboarding.activity.title}</h2>
+        <p className="text-zinc-500">{t.onboarding.activity.exerciseTypesDescription}</p>
       </div>
 
       <div className="space-y-6">
         <div className="space-y-3">
-          <Label className="text-base font-semibold">Daily Activity Level</Label>
+          <Label className="text-base font-semibold">{t.onboarding.activity.activityLevelLabel}</Label>
           <OptionCardGrid
-            options={ACTIVITY_LEVELS}
+            options={translatedActivityLevels}
             selected={data.activityLevel ? [data.activityLevel] : []}
             onToggle={(value) => onUpdate("activityLevel", value)}
             multiSelect={false}
@@ -46,9 +53,9 @@ export function ActivityStep({ data, onUpdate, onToggle, onNext, onBack }: Activ
         </div>
 
         <div className="space-y-3">
-          <Label className="text-base font-semibold">Training Experience</Label>
+          <Label className="text-base font-semibold">{t.onboarding.activity.experienceLevelLabel}</Label>
           <OptionCardGrid
-            options={EXPERIENCE_LEVELS}
+            options={translatedExperienceLevels}
             selected={data.experienceLevel ? [data.experienceLevel] : []}
             onToggle={(value) => onUpdate("experienceLevel", value)}
             multiSelect={false}
@@ -57,7 +64,7 @@ export function ActivityStep({ data, onUpdate, onToggle, onNext, onBack }: Activ
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="exerciseFrequency">How many days per week do you exercise?</Label>
+          <Label htmlFor="exerciseFrequency">{t.onboarding.activity.exerciseTypesLabel}</Label>
           <Input
             id="exerciseFrequency"
             type="number"
@@ -71,9 +78,9 @@ export function ActivityStep({ data, onUpdate, onToggle, onNext, onBack }: Activ
         </div>
 
         <div className="space-y-3">
-          <Label className="text-base font-semibold">What types of exercise do you do?</Label>
+          <Label className="text-base font-semibold">{t.onboarding.activity.exerciseTypesLabel}</Label>
           <OptionCardGrid
-            options={EXERCISE_TYPES}
+            options={translatedExerciseTypes}
             selected={data.exerciseTypes}
             onToggle={(value) => onToggle("exerciseTypes", value)}
             multiSelect={true}
@@ -83,10 +90,10 @@ export function ActivityStep({ data, onUpdate, onToggle, onNext, onBack }: Activ
 
       <div className="flex gap-3">
         <Button variant="outline" onClick={onBack} className="flex-1">
-          Back
+          {t.common.back}
         </Button>
         <Button onClick={onNext} disabled={!isValid} className="flex-1" data-testid="onboarding-next">
-          Continue
+          {t.common.next}
         </Button>
       </div>
     </div>

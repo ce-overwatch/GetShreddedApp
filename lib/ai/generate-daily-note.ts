@@ -1,6 +1,7 @@
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
+import type { Locale } from "@/lib/i18n/config";
 
 interface DailyNoteContext {
   calorieTarget: number;
@@ -17,7 +18,8 @@ interface DailyNoteContext {
 export async function generateDailyNote(
   context: DailyNoteContext,
   coachingTone: string | null,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<string> {
   const tone =
     coachingTone && COACHING_TONE_PROMPTS[coachingTone]
@@ -33,7 +35,7 @@ export async function generateDailyNote(
       ? Math.round((context.proteinConsumed / context.proteinTarget) * 100)
       : 0;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${tone}\n\nYou are writing a short daily coaching note (1-2 sentences max). Be encouraging and specific to the data provided. Do not use markdown formatting.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are writing a short daily coaching note (1-2 sentences max). Be encouraging and specific to the data provided. Do not use markdown formatting.`;
 
   const userPrompt = `Today's stats:
 - Calorie adherence: ${calorieAdherence}% (${context.caloriesConsumed} / ${context.calorieTarget} kcal)

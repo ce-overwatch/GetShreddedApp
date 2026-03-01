@@ -2,8 +2,10 @@
 
 import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function ProgramGeneratingStep() {
+  const { t } = useTranslations();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -17,20 +19,14 @@ export function ProgramGeneratingStep() {
     return () => clearInterval(interval);
   }, []);
 
-  const messages = [
-    "Analyzing your profile...",
-    "Calculating optimal macros...",
-    "Designing your training program...",
-    "Building your meal plan...",
-    "Finalizing your program...",
-  ];
+  const messages = t.onboarding.programGenerating.messages;
 
   const messageIndex = Math.min(Math.floor(progress / 20), messages.length - 1);
 
   return (
     <div className="flex flex-col items-center justify-center space-y-8 py-12">
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-bold">Building Your Program</h2>
+        <h2 className="text-2xl font-bold">{t.onboarding.programGenerating.title}</h2>
         <p className="text-zinc-500">{messages[messageIndex]}</p>
       </div>
 
@@ -39,7 +35,7 @@ export function ProgramGeneratingStep() {
       </div>
 
       <p className="text-sm text-zinc-400">
-        This usually takes 10-15 seconds
+        {t.common.loading}
       </p>
     </div>
   );

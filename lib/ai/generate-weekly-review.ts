@@ -1,5 +1,5 @@
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import { buildWeeklyCheckInPrompt } from "@/lib/ai/prompts/weekly-check-in";
 import {
@@ -7,6 +7,7 @@ import {
   type WeeklyCheckInOutput,
 } from "@/lib/ai/schemas/weekly-check-in";
 import { extractJSON } from "@/lib/ai/utils";
+import type { Locale } from "@/lib/i18n/config";
 
 const CALORIE_FLOOR = {
   MALE: 1500,
@@ -62,14 +63,15 @@ interface GenerateWeeklyReviewInput {
 
 export async function generateWeeklyReview(
   input: GenerateWeeklyReviewInput,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<WeeklyCheckInOutput> {
   const coachingTone =
     input.coachingTone && COACHING_TONE_PROMPTS[input.coachingTone]
       ? COACHING_TONE_PROMPTS[input.coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${coachingTone}`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${coachingTone}`;
   const userPrompt = buildWeeklyCheckInPrompt(input);
 
   console.log(`[${requestId}] Sending weekly check-in review to AI...`);

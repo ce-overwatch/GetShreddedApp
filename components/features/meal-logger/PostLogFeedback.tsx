@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Lightbulb, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import type { MacroTotals } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface PostLogFeedbackProps {
   calories: number;
@@ -35,6 +36,7 @@ export function PostLogFeedback({
   targets,
   consumed,
 }: PostLogFeedbackProps) {
+  const { t } = useTranslations();
   if (dailyCalorieTarget === 0) return null;
 
   const caloriesRemaining = dailyCalorieTarget - totalCaloriesToday;
@@ -53,15 +55,15 @@ export function PostLogFeedback({
       >
         {isOver ? (
           <p>
-            You&apos;re <span className="font-semibold">{Math.abs(caloriesRemaining)} kcal over</span> today&apos;s target
+            <span className="font-semibold">{Math.abs(caloriesRemaining)} {t.common.kcal}</span> {t.meals.feedback.overTarget}
           </p>
         ) : (
           <p>
-            <span className="font-semibold">{caloriesRemaining} kcal</span> remaining today
+            <span className="font-semibold">{caloriesRemaining} {t.common.kcal}</span> {t.meals.feedback.remaining}
             {dailyProteinTarget > 0 && (
               <>
                 {" "}&middot;{" "}
-                <span className="font-semibold">{Math.max(0, proteinRemaining)}g protein</span> to go
+                <span className="font-semibold">{Math.max(0, proteinRemaining)}{t.common.grams} {t.common.protein.toLowerCase()}</span>
               </>
             )}
           </p>
@@ -82,6 +84,7 @@ function MealSuggestionBlock({
   targets: MacroTotals;
   consumed: MacroTotals;
 }) {
+  const { t } = useTranslations();
   const mutation = useMutation({
     mutationFn: async (): Promise<MealSuggestion | null> => {
       const res = await fetch("/api/meals/suggest", {
@@ -104,7 +107,7 @@ function MealSuggestionBlock({
     return (
       <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3">
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        <p className="text-xs text-muted-foreground">Getting meal suggestion...</p>
+        <p className="text-xs text-muted-foreground">{t.meals.feedback.suggestion}</p>
       </div>
     );
   }
@@ -125,7 +128,7 @@ function MealSuggestionBlock({
             Next up, try: {suggestion.name}
           </p>
           <p className="text-xs text-muted-foreground">
-            ~{suggestion.calories} kcal, {suggestion.protein}g protein
+            ~{suggestion.calories} {t.common.kcal}, {suggestion.protein}{t.common.grams} {t.common.protein.toLowerCase()}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {suggestion.description}

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { useLocalPhoto } from "@/hooks/useLocalPhoto";
 import type { JournalEntry } from "@/lib/types/journal";
 
@@ -19,6 +20,7 @@ interface PhotoCompareSheetProps {
 }
 
 function ComparePhoto({ entry }: { entry: JournalEntry }) {
+  const { t } = useTranslations();
   // Load photo from local IndexedDB
   const { photoUrl: localPhoto, isLoading: localLoading } = useLocalPhoto(entry.id, true);
 
@@ -60,7 +62,7 @@ function ComparePhoto({ entry }: { entry: JournalEntry }) {
         />
       ) : (
         <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-          No photo available
+          {t.common.noData}
         </div>
       )}
       {/* Stats overlay */}
@@ -69,12 +71,12 @@ function ComparePhoto({ entry }: { entry: JournalEntry }) {
         <div className="mt-1 flex gap-1.5">
           {entry.weight != null && (
             <Badge className="bg-white/20 text-xs text-white backdrop-blur-sm">
-              {entry.weight} kg
+              {entry.weight} {t.common.kg}
             </Badge>
           )}
           {entry.bodyFat != null && (
             <Badge className="bg-white/20 text-xs text-white backdrop-blur-sm">
-              {entry.bodyFat}% BF
+              {entry.bodyFat}%
             </Badge>
           )}
         </div>
@@ -88,6 +90,8 @@ export function PhotoCompareSheet({
   onOpenChange,
   entries,
 }: PhotoCompareSheetProps) {
+  const { t } = useTranslations();
+
   if (!entries) return null;
 
   const [first, second] = entries;
@@ -105,10 +109,10 @@ export function PhotoCompareSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[95vh] max-w-md overflow-y-auto p-0">
-        <DialogTitle className="sr-only">Compare Progress Photos</DialogTitle>
+        <DialogTitle className="sr-only">{t.journal.photoCompare.title}</DialogTitle>
         <div className="space-y-1 p-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">Compare</h3>
+            <h3 className="text-lg font-bold">{t.journal.photoCompare.title}</h3>
             <Button
               variant="ghost"
               size="icon"
@@ -127,25 +131,25 @@ export function PhotoCompareSheet({
           {(weightDiff !== null || bfDiff !== null) && (
             <div className="rounded-lg bg-muted p-3">
               <p className="text-xs font-medium text-muted-foreground">
-                Change
+                {t.checkin.summary.weightChange}
               </p>
               <div className="mt-1 flex gap-3">
                 {weightDiff !== null && (
                   <p className="text-sm">
-                    Weight:{" "}
+                    {t.checkin.summary.weightChange}:{" "}
                     <span
                       className={
                         weightDiff < 0 ? "text-emerald-500" : "text-amber-500"
                       }
                     >
                       {weightDiff > 0 ? "+" : ""}
-                      {weightDiff.toFixed(1)} kg
+                      {weightDiff.toFixed(1)} {t.common.kg}
                     </span>
                   </p>
                 )}
                 {bfDiff !== null && (
                   <p className="text-sm">
-                    Body Fat:{" "}
+                    {t.checkin.summary.bodyFatChange}:{" "}
                     <span
                       className={
                         bfDiff < 0 ? "text-emerald-500" : "text-amber-500"

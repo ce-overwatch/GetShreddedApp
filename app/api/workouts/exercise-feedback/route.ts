@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import { buildExerciseFeedbackPrompt } from "@/lib/ai/prompts/exercise-feedback";
 import { extractJSON } from "@/lib/ai/utils";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 const exerciseFeedbackRequestSchema = z.object({
   exerciseName: z.string().min(1),
@@ -62,12 +64,15 @@ export async function POST(req: NextRequest) {
       select: { coachingTone: true },
     });
 
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     const coachingTone =
       profile?.coachingTone && COACHING_TONE_PROMPTS[profile.coachingTone]
         ? COACHING_TONE_PROMPTS[profile.coachingTone]
         : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-    const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${coachingTone}`;
+    const systemPrompt = `${buildSystemPrompt(locale)}\n\n${coachingTone}`;
     const userPrompt = buildExerciseFeedbackPrompt(parsed.data);
 
     const requestId = `exercise-fb-${session.user.id}-${Date.now()}`;

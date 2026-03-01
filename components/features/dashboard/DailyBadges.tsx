@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { DailyBadgesData } from "@/lib/types/badges";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 const ICON_MAP: Record<string, React.ElementType> = {
   utensils: UtensilsCrossed,
@@ -24,6 +25,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 export function DailyBadges() {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery<DailyBadgesData>({
@@ -70,7 +72,7 @@ export function DailyBadges() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center p-4">
-          <p className="text-sm text-muted-foreground">Could not load badges</p>
+          <p className="text-sm text-muted-foreground">{t.common.somethingWentWrong}</p>
         </CardContent>
       </Card>
     );
@@ -84,11 +86,11 @@ export function DailyBadges() {
       <CardContent className="space-y-3 p-3">
         {/* Header with streak */}
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">Today&apos;s Badges</p>
+          <p className="text-sm font-medium">{t.dashboard.badges.title}</p>
           {streak > 0 && (
             <div className="flex items-center gap-1 text-sm font-medium text-orange-500">
               <Flame className="h-4 w-4" />
-              <span className="tabular-nums">{streak} day{streak !== 1 ? "s" : ""}</span>
+              <span className="tabular-nums">{streak} {t.common.day.toLowerCase()}{streak !== 1 ? "s" : ""}</span>
             </div>
           )}
         </div>
@@ -117,7 +119,7 @@ export function DailyBadges() {
 
         {/* Progress summary */}
         <p className="text-xs text-muted-foreground">
-          {earnedCount} of {badges.length} earned today
+          {earnedCount} {t.common.of} {badges.length} {t.common.today.toLowerCase()}
         </p>
 
         {/* Energy Balance */}
@@ -131,13 +133,13 @@ export function DailyBadges() {
                     : "text-amber-600 dark:text-amber-400"
                 }`}
               >
-                Est. balance: {data.energyBalance.balance > 0 ? "+" : ""}
-                {data.energyBalance.balance} kcal
+                {t.dashboard.recap.estimatedBalance}: {data.energyBalance.balance > 0 ? "+" : ""}
+                {data.energyBalance.balance} {t.common.kcal}
                 {data.energyBalance.isDeficit ? " (deficit)" : " (surplus)"}
               </p>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              TDEE ~{data.energyBalance.tdee.toLocaleString()} kcal
+              TDEE ~{data.energyBalance.tdee.toLocaleString()} {t.common.kcal}
             </p>
           </div>
         )}
@@ -160,7 +162,7 @@ export function DailyBadges() {
               disabled={noteMutation.isPending}
             >
               <Sparkles className="mr-1 h-3 w-3" />
-              Get AI coaching note
+              {t.dashboard.recap.coachNote}
             </Button>
           )
         )}

@@ -1,11 +1,12 @@
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import {
   buildMealConsultationPrompt,
   buildWorkoutConsultationPrompt,
 } from "@/lib/ai/prompts/consultation";
 import type { MacroTotals, TrainingDay } from "@/lib/types/program";
+import type { Locale } from "@/lib/i18n/config";
 
 interface MealContext {
   targets: MacroTotals;
@@ -21,14 +22,15 @@ export async function generateMealConsultation(
   question: string,
   context: MealContext,
   coachingTone: string | null,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<string> {
   const tone =
     coachingTone && COACHING_TONE_PROMPTS[coachingTone]
       ? COACHING_TONE_PROMPTS[coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${tone}\n\nYou are acting as a pre-meal nutrition consultant. Help the user make informed decisions about what to eat.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-meal nutrition consultant. Help the user make informed decisions about what to eat.`;
   const userPrompt = buildMealConsultationPrompt(question, context);
 
   console.log(`[${requestId}] Meal consultation request`);
@@ -54,14 +56,15 @@ export async function generateWorkoutConsultation(
   question: string,
   context: WorkoutContext,
   coachingTone: string | null,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<string> {
   const tone =
     coachingTone && COACHING_TONE_PROMPTS[coachingTone]
       ? COACHING_TONE_PROMPTS[coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${tone}\n\nYou are acting as a pre-workout exercise consultant. Help the user understand exercises, form, and how their workout fits their goals.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-workout exercise consultant. Help the user understand exercises, form, and how their workout fits their goals.`;
   const userPrompt = buildWorkoutConsultationPrompt(question, context);
 
   console.log(`[${requestId}] Workout consultation request`);

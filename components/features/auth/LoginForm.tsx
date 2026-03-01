@@ -16,9 +16,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function LoginForm() {
   const router = useRouter();
+  const { t } = useTranslations();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,10 +44,10 @@ export function LoginForm() {
         router.push("/onboarding");
         router.refresh();
       } else {
-        setError("Invalid email or password");
+        setError(t.auth.login.invalidCredentials);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.common.somethingWentWrong);
     } finally {
       setIsLoading(false);
     }
@@ -54,9 +56,9 @@ export function LoginForm() {
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t.auth.login.title}</CardTitle>
         <CardDescription>
-          Sign in to continue your transformation
+          {t.auth.login.description}
         </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
@@ -67,11 +69,11 @@ export function LoginForm() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.auth.login.emailLabel}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.login.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -80,13 +82,13 @@ export function LoginForm() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t.auth.login.passwordLabel}</Label>
               <Link
                 href="/forgot-password"
                 className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                 data-testid="forgot-password-link"
               >
-                Forgot password?
+                {t.auth.login.forgotPassword}
               </Link>
             </div>
             <Input
@@ -109,16 +111,16 @@ export function LoginForm() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Signing in...
+                {t.auth.login.submitting}
               </>
             ) : (
-              "Sign in"
+              t.auth.login.submit
             )}
           </Button>
           <p className="text-center text-sm text-zinc-500">
-            Don&apos;t have an account?{" "}
+            {t.auth.login.noAccount}{" "}
             <Link href="/signup" className="font-medium text-zinc-900 underline dark:text-zinc-100">
-              Sign up
+              {t.auth.login.signUp}
             </Link>
           </p>
         </CardFooter>

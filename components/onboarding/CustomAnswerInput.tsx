@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface CustomAnswerInputProps {
   placeholder: string;
@@ -10,6 +11,7 @@ interface CustomAnswerInputProps {
 }
 
 export function CustomAnswerInput({ placeholder, onAdd }: CustomAnswerInputProps) {
+  const { t } = useTranslations();
   const [value, setValue] = useState("");
 
   function handleAdd() {
@@ -34,7 +36,7 @@ export function CustomAnswerInput({ placeholder, onAdd }: CustomAnswerInputProps
         }}
       />
       <Button type="button" variant="outline" onClick={handleAdd}>
-        Add
+        {t.onboarding.customAnswer.add}
       </Button>
     </div>
   );

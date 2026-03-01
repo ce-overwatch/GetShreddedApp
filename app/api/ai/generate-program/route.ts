@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { generateProgram } from "@/lib/ai/generate-program";
 import { aiLimiter } from "@/lib/utils/rate-limit";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function POST() {
   const requestId = uuidv4().slice(0, 8);
@@ -47,8 +49,12 @@ export async function POST() {
       );
     }
 
+    // Read locale from cookie
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     // Generate program via Claude
-    const programData = await generateProgram(profile, requestId);
+    const programData = await generateProgram(profile, requestId, locale);
 
     // Save as DRAFT program
     const program = await prisma.program.create({

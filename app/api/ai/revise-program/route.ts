@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { reviseProgram } from "@/lib/ai/revise-program";
 import type { ProgramOutput } from "@/lib/ai/schemas/program";
 import { aiLimiter } from "@/lib/utils/rate-limit";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function POST(req: NextRequest) {
   const requestId = uuidv4().slice(0, 8);
@@ -89,12 +91,17 @@ export async function POST(req: NextRequest) {
       weeklyMilestones: program.weeklyMilestones as unknown as ProgramOutput["weeklyMilestones"],
     };
 
+    // Read locale from cookie
+    const cookieStore = await cookies();
+    const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+
     // Call AI revision
     const revisedData = await reviseProgram(
       profile,
       currentProgram,
       revisionRequest.trim(),
-      requestId
+      requestId,
+      locale
     );
 
     // Update existing DRAFT with revised data

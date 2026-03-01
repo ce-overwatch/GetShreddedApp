@@ -15,9 +15,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function SignupForm() {
   const router = useRouter();
+  const { t } = useTranslations();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,12 +32,12 @@ export function SignupForm() {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords don't match");
+      setError(t.auth.signup.passwordMismatch);
       return;
     }
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError(t.auth.signup.passwordTooShort);
       return;
     }
 
@@ -63,13 +65,13 @@ export function SignupForm() {
       });
 
       if (result?.error) {
-        setError("Account created but sign in failed. Please try logging in.");
+        setError(t.auth.signup.signInFailed);
       } else {
         router.push("/onboarding");
         router.refresh();
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.common.somethingWentWrong);
     } finally {
       setIsLoading(false);
     }
@@ -78,9 +80,9 @@ export function SignupForm() {
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t.auth.signup.title}</CardTitle>
         <CardDescription>
-          Start your body recomposition journey
+          {t.auth.signup.description}
         </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
@@ -91,11 +93,11 @@ export function SignupForm() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{t.auth.signup.nameLabel}</Label>
             <Input
               id="name"
               type="text"
-              placeholder="Your name"
+              placeholder={t.auth.signup.namePlaceholder}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -103,11 +105,11 @@ export function SignupForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.auth.signup.emailLabel}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.signup.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -115,11 +117,11 @@ export function SignupForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t.auth.signup.passwordLabel}</Label>
             <Input
               id="password"
               type="password"
-              placeholder="At least 8 characters"
+              placeholder={t.auth.signup.passwordPlaceholder}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -127,7 +129,7 @@ export function SignupForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Label htmlFor="confirmPassword">{t.auth.signup.confirmPasswordLabel}</Label>
             <Input
               id="confirmPassword"
               type="password"
@@ -145,12 +147,12 @@ export function SignupForm() {
             disabled={isLoading}
             data-testid="signup-submit"
           >
-            {isLoading ? "Creating account..." : "Create account"}
+            {isLoading ? t.auth.signup.submitting : t.auth.signup.submit}
           </Button>
           <p className="text-center text-sm text-zinc-500">
-            Already have an account?{" "}
+            {t.auth.signup.hasAccount}{" "}
             <Link href="/login" className="font-medium text-zinc-900 underline dark:text-zinc-100">
-              Sign in
+              {t.auth.signup.signIn}
             </Link>
           </p>
         </CardFooter>

@@ -12,6 +12,7 @@ import { TrainingCompletionChart } from "./TrainingCompletionChart";
 import { TrainingVolumeChart } from "./TrainingVolumeChart";
 import { WeeklyReports } from "./WeeklyReports";
 import type { InsightsData } from "@/lib/types/insights";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 type TimeRange = "weekly" | "monthly";
 
@@ -23,6 +24,7 @@ async function fetchInsights(range: TimeRange): Promise<InsightsData> {
 }
 
 export function InsightsPage() {
+  const { t } = useTranslations();
   const [range, setRange] = useState<TimeRange>("weekly");
 
   const { data, isLoading, error } = useQuery({
@@ -52,7 +54,7 @@ export function InsightsPage() {
     return (
       <div className="flex h-64 items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Failed to load insights"}
+          {error instanceof Error ? error.message : t.common.somethingWentWrong}
         </p>
       </div>
     );
@@ -62,9 +64,9 @@ export function InsightsPage() {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2" data-testid="insights-empty">
         <Target className="h-10 w-10 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">No check-in data yet</p>
+        <p className="text-sm text-muted-foreground">{t.common.noData}</p>
         <p className="text-xs text-muted-foreground">
-          Complete your first weekly check-in to see trends and insights.
+          {t.insights.weeklyReports.noReports}
         </p>
       </div>
     );
@@ -73,7 +75,7 @@ export function InsightsPage() {
   return (
     <div className="space-y-4" data-testid="insights-page">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Insights</h1>
+        <h1 className="text-xl font-bold">{t.insights.title}</h1>
         <div className="flex gap-1 rounded-lg border p-0.5">
           <Button
             variant={range === "weekly" ? "default" : "ghost"}
@@ -81,7 +83,7 @@ export function InsightsPage() {
             className="h-7 px-3 text-xs"
             onClick={() => setRange("weekly")}
           >
-            Weekly
+            {t.insights.timeRange.oneWeek}
           </Button>
           <Button
             variant={range === "monthly" ? "default" : "ghost"}
@@ -89,7 +91,7 @@ export function InsightsPage() {
             className="h-7 px-3 text-xs"
             onClick={() => setRange("monthly")}
           >
-            Monthly
+            {t.insights.timeRange.oneMonth}
           </Button>
         </div>
       </div>
@@ -98,22 +100,22 @@ export function InsightsPage() {
       <div className="grid grid-cols-2 gap-3">
         <SummaryCard
           icon={<Target className="h-4 w-4" />}
-          label="Nutrition Adherence"
+          label={t.insights.macros.averageAdherence}
           value={`${data.summary.avgNutritionAdherence}%`}
         />
         <SummaryCard
           icon={<Dumbbell className="h-4 w-4" />}
-          label="Training Adherence"
+          label={t.insights.training.completionRate}
           value={`${data.summary.avgTrainingAdherence}%`}
         />
         <SummaryCard
           icon={<Dumbbell className="h-4 w-4" />}
-          label="Total Workouts"
+          label={t.insights.training.workoutsCompleted}
           value={`${data.summary.totalWorkouts}`}
         />
         <SummaryCard
           icon={<TrendingDown className="h-4 w-4" />}
-          label="Weight Change"
+          label={t.insights.weight.change}
           value={
             data.summary.weightChange != null
               ? `${data.summary.weightChange > 0 ? "+" : ""}${data.summary.weightChange} kg`

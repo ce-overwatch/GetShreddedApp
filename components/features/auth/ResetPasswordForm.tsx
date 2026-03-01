@@ -14,10 +14,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const { t } = useTranslations();
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,14 +31,14 @@ export function ResetPasswordForm() {
     return (
       <Card>
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Invalid link</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t.auth.resetPassword.invalidTitle}</CardTitle>
           <CardDescription>
-            This password reset link is invalid or has expired.
+            {t.auth.resetPassword.invalidDescription}
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <Link href="/forgot-password" className="w-full">
-            <Button className="w-full">Request a new link</Button>
+            <Button className="w-full">{t.auth.resetPassword.requestNewLink}</Button>
           </Link>
         </CardFooter>
       </Card>
@@ -48,12 +50,12 @@ export function ResetPasswordForm() {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords don't match");
+      setError(t.auth.resetPassword.passwordMismatch);
       return;
     }
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError(t.auth.resetPassword.passwordTooShort);
       return;
     }
 
@@ -74,7 +76,7 @@ export function ResetPasswordForm() {
         setSuccess(true);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.common.somethingWentWrong);
     } finally {
       setIsLoading(false);
     }
@@ -84,14 +86,14 @@ export function ResetPasswordForm() {
     return (
       <Card>
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Password reset</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t.auth.resetPassword.successTitle}</CardTitle>
           <CardDescription>
-            Your password has been successfully reset.
+            {t.auth.resetPassword.successDescription}
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <Link href="/login" className="w-full">
-            <Button className="w-full">Sign in</Button>
+            <Button className="w-full">{t.auth.resetPassword.signIn}</Button>
           </Link>
         </CardFooter>
       </Card>
@@ -101,9 +103,9 @@ export function ResetPasswordForm() {
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Set new password</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t.auth.resetPassword.title}</CardTitle>
         <CardDescription>
-          Enter your new password below
+          {t.auth.resetPassword.description}
         </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
@@ -114,7 +116,7 @@ export function ResetPasswordForm() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="password">New password</Label>
+            <Label htmlFor="password">{t.auth.resetPassword.passwordLabel}</Label>
             <Input
               id="password"
               type="password"
@@ -126,7 +128,7 @@ export function ResetPasswordForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm password</Label>
+            <Label htmlFor="confirmPassword">{t.auth.resetPassword.confirmPasswordLabel}</Label>
             <Input
               id="confirmPassword"
               type="password"
@@ -145,7 +147,7 @@ export function ResetPasswordForm() {
             disabled={isLoading}
             data-testid="reset-submit"
           >
-            {isLoading ? "Resetting..." : "Reset password"}
+            {isLoading ? t.auth.resetPassword.submitting : t.auth.resetPassword.submit}
           </Button>
         </CardFooter>
       </form>

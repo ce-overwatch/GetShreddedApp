@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import type { ExerciseLog, SetLog } from "@/lib/types/workout";
 
 interface ExerciseFeedback {
@@ -38,6 +39,7 @@ export function ExerciseCard({
   previousWeekSets,
   onSetUpdate,
 }: ExerciseCardProps) {
+  const { t } = useTranslations();
   const [feedback, setFeedback] = useState<ExerciseFeedback | null>(null);
   const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
 
@@ -73,17 +75,17 @@ export function ExerciseCard({
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold">{exercise.name}</CardTitle>
         <p className="text-xs text-muted-foreground">
-          {exercise.targetSets} sets &times; {exercise.targetReps} reps &middot;{" "}
-          {exercise.rest} rest
+          {exercise.targetSets} {t.common.sets} &times; {exercise.targetReps} {t.common.reps} &middot;{" "}
+          {exercise.rest} {t.common.rest}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-2">
           {/* Header row */}
           <div className="grid grid-cols-[2.5rem_1fr_1fr_2.5rem] gap-2 text-xs font-medium text-muted-foreground">
-            <span>Set</span>
-            <span>Weight</span>
-            <span>Reps</span>
+            <span>{t.workouts.exercise.logSet}</span>
+            <span>{t.workouts.exercise.weight}</span>
+            <span>{t.common.reps}</span>
             <span></span>
           </div>
 
@@ -102,7 +104,7 @@ export function ExerciseCard({
                 type="number"
                 inputMode="decimal"
                 value={set.weight || ""}
-                placeholder="kg"
+                placeholder={t.common.kg}
                 className="h-9 text-center"
                 aria-label={`Weight in kg for ${exercise.name} set ${set.setNumber}`}
                 onChange={(e) =>
@@ -118,7 +120,7 @@ export function ExerciseCard({
                 type="number"
                 inputMode="numeric"
                 value={set.reps || ""}
-                placeholder="reps"
+                placeholder={t.common.reps}
                 className="h-9 text-center"
                 aria-label={`Reps for ${exercise.name} set ${set.setNumber}`}
                 onChange={(e) =>
@@ -165,7 +167,7 @@ export function ExerciseCard({
             ) : (
               <MessageSquare className="mr-1 h-3 w-3" />
             )}
-            Get AI Feedback
+            {t.workouts.summary.coachFeedback}
           </Button>
         )}
 

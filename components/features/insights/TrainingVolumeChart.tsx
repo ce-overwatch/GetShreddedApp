@@ -11,21 +11,23 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TrainingVolumeWeek } from "@/lib/types/insights";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface TrainingVolumeChartProps {
   data: TrainingVolumeWeek[];
 }
 
 export function TrainingVolumeChart({ data }: TrainingVolumeChartProps) {
+  const { t } = useTranslations();
   if (data.length === 0) return null;
 
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Training Volume Over Time</CardTitle>
+        <CardTitle className="text-sm font-medium">{t.insights.training.volumeTitle}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div aria-label="Training volume area chart">
+        <div aria-label={t.insights.training.volumeTitle}>
           <ResponsiveContainer width="100%" height={250}>
             <AreaChart data={data} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
               <defs>
@@ -49,8 +51,8 @@ export function TrainingVolumeChart({ data }: TrainingVolumeChartProps) {
                   return (
                     <div className="rounded-md border bg-background p-2 text-xs shadow-sm">
                       <p className="font-medium">{String(label)}</p>
-                      <p>Volume: {item?.totalVolume.toLocaleString()} kg</p>
-                      <p>Total Sets: {item?.totalSets}</p>
+                      <p>{t.insights.training.totalVolume}: {item?.totalVolume.toLocaleString()} {t.common.kg}</p>
+                      <p>{t.common.sets}: {item?.totalSets}</p>
                     </div>
                   );
                 }}

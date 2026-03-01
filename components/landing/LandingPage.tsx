@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BrainCircuit, Camera, RefreshCw } from "lucide-react";
+import { useTranslations } from "@/lib/i18n/useTranslations";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 export function LandingPage() {
+  const { t } = useTranslations();
+
   return (
     <div className="min-h-screen bg-zinc-950 text-white selection:bg-white selection:text-zinc-950">
       <style>{`
@@ -46,18 +50,21 @@ export function LandingPage() {
       <nav className="fixed top-0 z-50 w-full">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <span className="animate-fade-in text-sm font-semibold tracking-wide text-white/90">
-            GetShredded
+            {t.common.appName}
           </span>
-          <Link
-            href="/login"
-            className="animate-fade-in delay-200 text-sm text-zinc-400 transition-colors hover:text-white"
-          >
-            Sign in
-          </Link>
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="ghost" className="text-zinc-400 hover:text-white" />
+            <Link
+              href="/login"
+              className="animate-fade-in delay-200 text-sm text-zinc-400 transition-colors hover:text-white"
+            >
+              {t.landing.nav.signIn}
+            </Link>
+          </div>
         </div>
       </nav>
 
-      {/* ═══════════════ HERO ═══════════════ */}
+      {/* HERO */}
       <section className="relative flex min-h-screen flex-col items-center justify-center px-6">
         {/* Subtle radial glow */}
         <div
@@ -73,21 +80,19 @@ export function LandingPage() {
 
         <div className="relative z-10 mx-auto max-w-3xl text-center">
           <p className="animate-fade-up text-xs font-medium tracking-[0.3em] uppercase text-zinc-500">
-            AI-powered body recomposition
+            {t.landing.hero.tagline}
           </p>
 
           <h1 className="animate-fade-up delay-200 mt-8 text-5xl font-semibold leading-[1.08] tracking-tight sm:text-7xl md:text-8xl">
-            You will get lean.
+            {t.landing.hero.titleLine1}
             <br />
             <span className="text-zinc-400">
-              You will get shredded.
+              {t.landing.hero.titleLine2}
             </span>
           </h1>
 
           <p className="animate-fade-up delay-400 mx-auto mt-8 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Science-backed nutrition and training, rebuilt every week by AI
-            that knows your body. No guesswork. No plateaus.
-            Just results.
+            {t.landing.hero.description}
           </p>
 
           <div className="animate-fade-up delay-600 mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
@@ -96,14 +101,14 @@ export function LandingPage() {
               className="h-12 rounded-full bg-white px-8 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
             >
               <Link href="/signup">
-                Start your transformation
+                {t.landing.hero.cta}
                 <ArrowRight className="ml-1 size-4" />
               </Link>
             </Button>
           </div>
 
           <p className="animate-fade-up delay-700 mt-6 text-xs text-zinc-600">
-            Free. No credit card. Takes 5 minutes.
+            {t.landing.hero.subtext}
           </p>
         </div>
 
@@ -116,32 +121,32 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════ HOW IT WORKS ═══════════════ */}
+      {/* HOW IT WORKS */}
       <section className="border-t border-zinc-800/60 px-6 py-32 sm:py-40">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-medium tracking-[0.3em] uppercase text-zinc-500">
-            How it works
+            {t.landing.howItWorks.label}
           </p>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Three steps. Zero complexity.
+            {t.landing.howItWorks.title}
           </h2>
 
           <div className="mt-20 grid gap-16 sm:grid-cols-3 sm:gap-8">
             {[
               {
                 step: "01",
-                title: "Tell us about you",
-                desc: "Age, weight, goals, food preferences, training style. A 5-minute conversation — not a medical form.",
+                title: t.landing.howItWorks.step1Title,
+                desc: t.landing.howItWorks.step1Desc,
               },
               {
                 step: "02",
-                title: "AI builds your program",
-                desc: "Personalized nutrition and training, calibrated to your metabolism, schedule, and what you actually like to eat.",
+                title: t.landing.howItWorks.step2Title,
+                desc: t.landing.howItWorks.step2Desc,
               },
               {
                 step: "03",
-                title: "Follow. Track. Transform.",
-                desc: "Log meals with a photo. Log workouts in seconds. Watch the AI adapt your plan every week as your body changes.",
+                title: t.landing.howItWorks.step3Title,
+                desc: t.landing.howItWorks.step3Desc,
               },
             ].map((item) => (
               <div key={item.step}>
@@ -160,34 +165,34 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════ FEATURES ═══════════════ */}
+      {/* FEATURES */}
       <section className="border-t border-zinc-800/60 px-6 py-32 sm:py-40">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-medium tracking-[0.3em] uppercase text-zinc-500">
-            What you get
+            {t.landing.features.label}
           </p>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Everything a coach does.
+            {t.landing.features.titleLine1}
             <br />
-            <span className="text-zinc-500">None of what they charge.</span>
+            <span className="text-zinc-500">{t.landing.features.titleLine2}</span>
           </h2>
 
           <div className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-800/40 sm:grid-cols-3">
             {[
               {
                 icon: BrainCircuit,
-                title: "Adaptive AI coaching",
-                desc: "Your macros, calories, and training adjust every week based on real weigh-ins and adherence data. Not a static spreadsheet.",
+                title: t.landing.features.adaptiveTitle,
+                desc: t.landing.features.adaptiveDesc,
               },
               {
                 icon: Camera,
-                title: "Snap & Log",
-                desc: "Point your camera at your plate. AI identifies every item, estimates portions, and logs it in seconds. No more searching databases.",
+                title: t.landing.features.snapLogTitle,
+                desc: t.landing.features.snapLogDesc,
               },
               {
                 icon: RefreshCw,
-                title: "Weekly recalibration",
-                desc: "Every 7 days, your program evolves. Losing too fast? Calories go up. Plateaued? The algorithm finds the lever.",
+                title: t.landing.features.weeklyTitle,
+                desc: t.landing.features.weeklyDesc,
               },
             ].map((feature) => (
               <div
@@ -210,20 +215,20 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════ CONFIDENCE STRIP ═══════════════ */}
+      {/* CONFIDENCE STRIP */}
       <section className="border-t border-zinc-800/60 px-6 py-32 sm:py-40">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold leading-snug tracking-tight sm:text-5xl">
-            Built on exercise science and sports nutrition.
+            {t.landing.confidence.title}
             <span className="text-zinc-500">
-              {" "}Not trends. Not influencers. Not bro science.
+              {" "}{t.landing.confidence.subtitle}
             </span>
           </h2>
           <div className="mx-auto mt-16 grid max-w-2xl grid-cols-3 gap-px overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-800/40">
             {[
-              { value: "1.6–2.2g", label: "protein per kg/bw" },
-              { value: "0.5–1%", label: "bodyweight loss per week" },
-              { value: "Adaptive", label: "weekly recalculation" },
+              { value: t.landing.confidence.proteinValue, label: t.landing.confidence.proteinLabel },
+              { value: t.landing.confidence.lossValue, label: t.landing.confidence.lossLabel },
+              { value: t.landing.confidence.adaptiveValue, label: t.landing.confidence.adaptiveLabel },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -239,17 +244,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════ FINAL CTA ═══════════════ */}
+      {/* FINAL CTA */}
       <section className="border-t border-zinc-800/60 px-6 py-32 sm:py-40">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-            Stop planning.
+            {t.landing.finalCta.titleLine1}
             <br />
-            Start getting shredded.
+            {t.landing.finalCta.titleLine2}
           </h2>
           <p className="mt-6 text-base text-zinc-500">
-            Your AI coach is ready. The program takes 5 minutes to build.
-            Results start this week.
+            {t.landing.finalCta.description}
           </p>
           <div className="mt-10">
             <Button
@@ -257,7 +261,7 @@ export function LandingPage() {
               className="h-12 rounded-full bg-white px-8 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
             >
               <Link href="/signup">
-                Get started — it&apos;s free
+                {t.landing.finalCta.cta}
                 <ArrowRight className="ml-1 size-4" />
               </Link>
             </Button>
@@ -265,24 +269,24 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════ FOOTER ═══════════════ */}
+      {/* FOOTER */}
       <footer className="border-t border-zinc-800/60 px-6 py-10">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <span className="text-xs text-zinc-600">
-            GetShredded
+            {t.common.appName}
           </span>
           <div className="flex gap-6">
             <Link
               href="/login"
               className="text-xs text-zinc-600 transition-colors hover:text-zinc-400"
             >
-              Sign in
+              {t.landing.footer.signIn}
             </Link>
             <Link
               href="/signup"
               className="text-xs text-zinc-600 transition-colors hover:text-zinc-400"
             >
-              Sign up
+              {t.landing.footer.signUp}
             </Link>
           </div>
         </div>

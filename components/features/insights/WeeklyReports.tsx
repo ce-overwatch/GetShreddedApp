@@ -9,8 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { CheckInSummary } from "@/components/features/check-in/CheckInSummary";
 import type { CheckInData } from "@/lib/types/check-in";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function WeeklyReports() {
+  const { t } = useTranslations();
   const { data: checkIns, isLoading } = useQuery<CheckInData[]>({
     queryKey: ["check-in"],
     queryFn: async () => {
@@ -46,7 +48,7 @@ export function WeeklyReports() {
   return (
     <Card data-testid="weekly-reports">
       <CardContent className="space-y-2 p-4">
-        <h3 className="text-sm font-semibold">Weekly Reports</h3>
+        <h3 className="text-sm font-semibold">{t.insights.weeklyReports.title}</h3>
 
         {sorted.map((checkIn, idx) => {
           const isOpen = expandedWeek === checkIn.weekNumber;
@@ -72,7 +74,7 @@ export function WeeklyReports() {
               >
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium">
-                    Week {checkIn.weekNumber}
+                    {t.common.week} {checkIn.weekNumber}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {checkIn.weight != null && `${checkIn.weight} kg`}

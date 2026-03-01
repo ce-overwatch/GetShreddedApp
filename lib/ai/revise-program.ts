@@ -1,23 +1,25 @@
 import type { UserProfile } from "@/app/generated/prisma/client";
 import { chatCompletion } from "@/lib/ai/client";
-import { BASE_SYSTEM_PROMPT } from "@/lib/ai/prompts/system";
+import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import { buildProgramRevisionPrompt } from "@/lib/ai/prompts/program-revision";
 import { programOutputSchema, type ProgramOutput } from "@/lib/ai/schemas/program";
 import { extractJSON, enforceCalorieFloor } from "@/lib/ai/utils";
+import type { Locale } from "@/lib/i18n/config";
 
 export async function reviseProgram(
   profile: UserProfile,
   currentProgram: ProgramOutput,
   revisionRequest: string,
-  requestId: string
+  requestId: string,
+  locale: Locale = "en"
 ): Promise<ProgramOutput> {
   const coachingTone =
     profile.coachingTone && COACHING_TONE_PROMPTS[profile.coachingTone]
       ? COACHING_TONE_PROMPTS[profile.coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${BASE_SYSTEM_PROMPT}\n\n${coachingTone}`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${coachingTone}`;
   const userPrompt = buildProgramRevisionPrompt(currentProgram, revisionRequest, profile);
 
   console.log(`[${requestId}] Sending program revision request to AI...`);

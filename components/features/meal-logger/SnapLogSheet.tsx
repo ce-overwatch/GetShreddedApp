@@ -34,6 +34,7 @@ import type { RecognizedItem, MealRecognitionResult } from "@/lib/types/meal-rec
 import type { CreateMealLogInput } from "@/lib/types/meal";
 import { CameraCapture } from "./CameraCapture";
 import { PostLogFeedback } from "./PostLogFeedback";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface DailySummary {
   calorieTarget: number;
@@ -68,6 +69,7 @@ function guessMealType(): MealType {
 }
 
 export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -120,7 +122,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
       setPhase("results");
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Recognition failed");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
       setPhase("capture");
     },
   });
@@ -144,7 +146,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
-      toast.success(`${data.length} item${data.length > 1 ? "s" : ""} logged`);
+      toast.success(t.meals.feedback.title);
       const lastResult = data[data.length - 1];
       if (lastResult?.dailySummary) {
         setLogResult({
@@ -156,7 +158,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
       }
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to log meals");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -165,7 +167,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
     if (!file) return;
 
     if (file.size > 4 * 1024 * 1024) {
-      toast.error("Image too large. Maximum 4MB.");
+      toast.error(t.common.error);
       return;
     }
 
@@ -191,7 +193,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
   function handleLogAll() {
     const includedItems = items.filter((i) => i.included);
     if (includedItems.length === 0) {
-      toast.error("No items selected to log");
+      toast.error(t.common.error);
       return;
     }
 
@@ -221,14 +223,14 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
       >
         <SheetHeader>
           <SheetTitle>
-            {phase === "capture" && "Snap & Log"}
-            {phase === "processing" && "Analyzing..."}
-            {phase === "results" && "Detected Items"}
+            {phase === "capture" && t.meals.snapLog.title}
+            {phase === "processing" && t.meals.snapLog.analyzing}
+            {phase === "results" && t.meals.snapLog.results}
           </SheetTitle>
           <SheetDescription>
-            {phase === "capture" && "Take a photo or upload an image of your meal."}
-            {phase === "processing" && "AI is identifying food items and macros."}
-            {phase === "results" && "Review and edit items before logging."}
+            {phase === "capture" && t.meals.snapLog.instructions}
+            {phase === "processing" && t.meals.snapLog.analyzing}
+            {phase === "results" && t.meals.snapLog.results}
           </SheetDescription>
         </SheetHeader>
 
@@ -252,30 +254,30 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                   onClick={() => setCameraOpen(true)}
                   className="group flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/40 py-10 transition-colors hover:border-primary/40 hover:bg-muted/60"
                   data-testid="snap-log-take-photo"
-                  aria-label="Take a photo of your meal"
+                  aria-label={t.meals.snapLog.capture}
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
                     <Camera className="h-6 w-6 text-primary" />
                   </div>
-                  <p className="text-sm font-medium">Take Photo</p>
+                  <p className="text-sm font-medium">{t.meals.snapLog.capture}</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="group flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/40 py-10 transition-colors hover:border-primary/40 hover:bg-muted/60"
                   data-testid="snap-log-gallery"
-                  aria-label="Choose from gallery"
+                  aria-label={t.meals.snapLog.capture}
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
                     <ImagePlus className="h-6 w-6 text-primary" />
                   </div>
-                  <p className="text-sm font-medium">Gallery</p>
+                  <p className="text-sm font-medium">{t.meals.logSheet.snapLog}</p>
                 </button>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <ImagePlus className="h-3.5 w-3.5" />
-                <span>Supports JPEG, PNG up to 4MB</span>
+                <span>JPEG, PNG (max 4MB)</span>
               </div>
             </div>
           )}
@@ -309,7 +311,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                   <div className="mt-3 flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-white" />
                     <p className="text-sm font-medium text-white">
-                      Analyzing your meal...
+                      {t.meals.snapLog.analyzing}
                     </p>
                   </div>
                 </div>
@@ -339,15 +341,15 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="BREAKFAST">Breakfast</SelectItem>
-                      <SelectItem value="LUNCH">Lunch</SelectItem>
-                      <SelectItem value="DINNER">Dinner</SelectItem>
-                      <SelectItem value="SNACK">Snack</SelectItem>
+                      <SelectItem value="BREAKFAST">{t.meals.logForm.breakfast}</SelectItem>
+                      <SelectItem value="LUNCH">{t.meals.logForm.lunch}</SelectItem>
+                      <SelectItem value="DINNER">{t.meals.logForm.dinner}</SelectItem>
+                      <SelectItem value="SNACK">{t.meals.logForm.snack}</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {includedCount} item{includedCount !== 1 ? "s" : ""} &middot;{" "}
-                    {totalCalories} kcal total
+                    {totalCalories} {t.common.kcal} {t.common.total.toLowerCase()}
                   </p>
                 </div>
                 <Button
@@ -359,7 +361,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                     setItems([]);
                   }}
                 >
-                  Retake
+                  {t.meals.snapLog.retake}
                 </Button>
               </div>
 
@@ -383,7 +385,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                               data-testid="low-confidence-badge"
                             >
                               <AlertTriangle className="mr-0.5 h-2.5 w-2.5" />
-                              Unsure
+                              {t.meals.snapLog.lowConfidence}
                             </Badge>
                           )}
                         </div>
@@ -392,7 +394,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                         </p>
                         {item.confidence < 0.7 && item.alternatives && item.alternatives.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1" data-testid="disambiguation-chips">
-                            <span className="text-[10px] text-muted-foreground">Did you mean:</span>
+                            <span className="text-[10px] text-muted-foreground">{t.meals.snapLog.lowConfidence}</span>
                             {item.alternatives.map((alt) => (
                               <button
                                 key={alt}
@@ -411,7 +413,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          aria-label={`Edit ${item.name}`}
+                          aria-label={`${t.common.edit} ${item.name}`}
                           onClick={() =>
                             setEditingId(editingId === item.id ? null : item.id)
                           }
@@ -422,7 +424,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          aria-label={item.included ? `Remove ${item.name}` : `Include ${item.name}`}
+                          aria-label={item.included ? `${t.common.remove} ${item.name}` : `${t.common.add} ${item.name}`}
                           onClick={() =>
                             updateItem(item.id, { included: !item.included })
                           }
@@ -439,16 +441,16 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                     {/* Macro row */}
                     <div className="mt-2 flex gap-3 text-xs">
                       <span className="font-semibold">
-                        {Math.round(item.calories)} kcal
+                        {Math.round(item.calories)} {t.common.kcal}
                       </span>
                       <span className="text-red-500">
-                        P {Math.round(item.protein)}g
+                        P {Math.round(item.protein)}{t.common.grams}
                       </span>
                       <span className="text-amber-500">
-                        C {Math.round(item.carbs)}g
+                        C {Math.round(item.carbs)}{t.common.grams}
                       </span>
                       <span className="text-blue-500">
-                        F {Math.round(item.fat)}g
+                        F {Math.round(item.fat)}{t.common.grams}
                       </span>
                     </div>
 
@@ -457,7 +459,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                       <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3">
                         <div>
                           <label htmlFor={`edit-name-${item.id}`} className="text-xs font-medium text-muted-foreground">
-                            Name
+                            {t.meals.logForm.itemName}
                           </label>
                           <Input
                             id={`edit-name-${item.id}`}
@@ -470,7 +472,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                         </div>
                         <div>
                           <label htmlFor={`edit-calories-${item.id}`} className="text-xs font-medium text-muted-foreground">
-                            Calories
+                            {t.meals.logForm.calories}
                           </label>
                           <Input
                             id={`edit-calories-${item.id}`}
@@ -487,7 +489,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                         </div>
                         <div>
                           <label htmlFor={`edit-protein-${item.id}`} className="text-xs font-medium text-muted-foreground">
-                            Protein (g)
+                            {t.meals.logForm.protein}
                           </label>
                           <Input
                             id={`edit-protein-${item.id}`}
@@ -504,7 +506,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                         </div>
                         <div>
                           <label htmlFor={`edit-carbs-${item.id}`} className="text-xs font-medium text-muted-foreground">
-                            Carbs (g)
+                            {t.meals.logForm.carbs}
                           </label>
                           <Input
                             id={`edit-carbs-${item.id}`}
@@ -521,7 +523,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                         </div>
                         <div>
                           <label htmlFor={`edit-fat-${item.id}`} className="text-xs font-medium text-muted-foreground">
-                            Fat (g)
+                            {t.meals.logForm.fat}
                           </label>
                           <Input
                             id={`edit-fat-${item.id}`}
@@ -576,7 +578,7 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                     }}
                   />
                   <Button variant="outline" className="w-full" onClick={() => handleOpenChange(false)}>
-                    Done
+                    {t.common.done}
                   </Button>
                 </>
               ) : (
@@ -589,8 +591,8 @@ export function SnapLogSheet({ open, onOpenChange }: SnapLogSheetProps) {
                   {logAllMutation.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Log {includedCount} Item{includedCount !== 1 ? "s" : ""} ({totalCalories}{" "}
-                  kcal)
+                  {t.meals.snapLog.logAll} ({includedCount}) — {totalCalories}{" "}
+                  {t.common.kcal}
                 </Button>
               )}
             </div>

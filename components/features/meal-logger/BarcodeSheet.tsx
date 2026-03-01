@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { BarcodeProduct } from "@/lib/types/meal";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { PostLogFeedback } from "./PostLogFeedback";
 
 interface DailySummary {
@@ -41,6 +42,7 @@ interface BarcodeSheetProps {
 type MealType = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
 
 export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [phase, setPhase] = useState<"scanning" | "result">("scanning");
   const [product, setProduct] = useState<BarcodeProduct | null>(null);
@@ -73,7 +75,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
       const json = await res.json();
 
       if (!json.success) {
-        setLookupError(json.error || "Product not found");
+        setLookupError(json.error || t.meals.barcode.notFound);
         setLookupLoading(false);
         return;
       }
@@ -82,11 +84,11 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
       setServings(1);
       setPhase("result");
     } catch {
-      setLookupError("Failed to look up barcode");
+      setLookupError(t.meals.barcode.notFound);
     } finally {
       setLookupLoading(false);
     }
-  }, []);
+  }, [t.meals.barcode.notFound]);
 
   useEffect(() => {
     if (!open || phase !== "scanning") return;
@@ -166,7 +168,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
-      toast.success("Meal logged from barcode");
+      toast.success(t.meals.feedback.title);
       if (data.dailySummary) {
         setLogResult({
           calories: data.mealLog.calories,
@@ -178,7 +180,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
       }
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to log meal");
+      toast.error(err.message || t.common.somethingWentWrong);
     },
   });
 
@@ -195,11 +197,11 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
     <Sheet open={open} onOpenChange={handleClose}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Scan Barcode</SheetTitle>
+          <SheetTitle>{t.meals.barcode.title}</SheetTitle>
           <SheetDescription>
             {phase === "scanning"
-              ? "Point your camera at a product barcode."
-              : "Review the product and log it."}
+              ? t.meals.barcode.instructions
+              : t.meals.barcode.found}
           </SheetDescription>
         </SheetHeader>
 
@@ -210,7 +212,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                 <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Looking up product...
+                    {t.meals.barcode.scanning}
                   </p>
                 </div>
               )}
@@ -227,7 +229,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                       setPhase("scanning");
                     }}
                   >
-                    Try Again
+                    {t.common.retry}
                   </Button>
                 </div>
               )}
@@ -252,7 +254,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                   </p>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Serving: {product.servingSize}
+                  {t.meals.foodSearch.perServing}: {product.servingSize}
                 </p>
               </div>
 
@@ -261,30 +263,30 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                   <p className="text-lg font-bold tabular-nums">
                     {Math.round(product.calories * servings)}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">kcal</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.kcal}</p>
                 </div>
                 <div className="rounded-lg bg-blue-50 p-2 dark:bg-blue-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(product.protein * servings)}g
+                    {Math.round(product.protein * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Protein</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.protein}</p>
                 </div>
                 <div className="rounded-lg bg-amber-50 p-2 dark:bg-amber-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(product.carbs * servings)}g
+                    {Math.round(product.carbs * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Carbs</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.carbs}</p>
                 </div>
                 <div className="rounded-lg bg-red-50 p-2 dark:bg-red-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(product.fat * servings)}g
+                    {Math.round(product.fat * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Fat</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.fat}</p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between rounded-lg border p-3">
-                <span className="text-sm font-medium">Servings</span>
+                <span className="text-sm font-medium">{t.meals.foodSearch.perServing}</span>
                 <div className="flex items-center gap-3">
                   <Button
                     variant="outline"
@@ -316,7 +318,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                   htmlFor="barcode-meal-type"
                   className="mb-1.5 block text-sm font-medium"
                 >
-                  Meal Type
+                  {t.meals.logForm.mealType}
                 </label>
                 <Select
                   value={mealType}
@@ -326,10 +328,10 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="BREAKFAST">Breakfast</SelectItem>
-                    <SelectItem value="LUNCH">Lunch</SelectItem>
-                    <SelectItem value="DINNER">Dinner</SelectItem>
-                    <SelectItem value="SNACK">Snack</SelectItem>
+                    <SelectItem value="BREAKFAST">{t.meals.logForm.breakfast}</SelectItem>
+                    <SelectItem value="LUNCH">{t.meals.logForm.lunch}</SelectItem>
+                    <SelectItem value="DINNER">{t.meals.logForm.dinner}</SelectItem>
+                    <SelectItem value="SNACK">{t.meals.logForm.snack}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -358,7 +360,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                     }}
                   />
                   <Button variant="outline" className="w-full" onClick={handleClose}>
-                    Done
+                    {t.common.done}
                   </Button>
                 </>
               ) : (
@@ -371,7 +373,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                       setProduct(null);
                     }}
                   >
-                    Scan Again
+                    {t.meals.snapLog.retake}
                   </Button>
                   <Button
                     className="flex-1"
@@ -382,7 +384,7 @@ export function BarcodeSheet({ open, onOpenChange }: BarcodeSheetProps) {
                     {logMutation.isPending && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    Log Meal
+                    {t.meals.logForm.submit}
                   </Button>
                 </div>
               )}

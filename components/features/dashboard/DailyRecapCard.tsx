@@ -7,16 +7,18 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DaySummary } from "@/lib/types/program";
 import type { DailyBadgesData } from "@/lib/types/badges";
-
-const MACROS = [
-  { key: "calories", label: "Calories", unit: "kcal" },
-  { key: "protein", label: "Protein", unit: "g" },
-  { key: "carbs", label: "Carbs", unit: "g" },
-  { key: "fat", label: "Fat", unit: "g" },
-] as const;
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function DailyRecapCard() {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
+
+  const MACROS = [
+    { key: "calories" as const, label: t.common.calories, unit: t.common.kcal },
+    { key: "protein" as const, label: t.common.protein, unit: t.common.grams },
+    { key: "carbs" as const, label: t.common.carbs, unit: t.common.grams },
+    { key: "fat" as const, label: t.common.fat, unit: t.common.grams },
+  ];
 
   const { data: dashboard } = useQuery<DaySummary>({
     queryKey: ["dashboard", "today"],
@@ -82,7 +84,7 @@ export function DailyRecapCard() {
       <CardContent className="space-y-4 p-4">
         <div className="flex items-center gap-2">
           <Moon className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-semibold">Daily Recap</h3>
+          <h3 className="text-sm font-semibold">{t.dashboard.recap.title}</h3>
         </div>
 
         {/* Nutrition — per-macro progress bars */}
@@ -111,20 +113,20 @@ export function DailyRecapCard() {
           {!plannedWorkout ? (
             <>
               <Moon className="h-4 w-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Rest day</span>
+              <span className="text-muted-foreground">{t.dashboard.workout.restDay}</span>
             </>
           ) : workoutLogged ? (
             <>
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <span className="font-medium text-green-600">
-                Workout completed
+                {t.dashboard.workout.completed}
               </span>
             </>
           ) : (
             <>
               <XCircle className="h-4 w-4 text-amber-600" />
               <span className="font-medium text-amber-600">
-                Workout not logged
+                {t.dashboard.missedWorkout.title}
               </span>
             </>
           )}
@@ -140,8 +142,8 @@ export function DailyRecapCard() {
                   : "font-medium text-amber-600 dark:text-amber-400"
               }
             >
-              Est. balance: {badges.energyBalance.balance > 0 ? "+" : ""}
-              {badges.energyBalance.balance} kcal
+              {t.dashboard.recap.estimatedBalance}: {badges.energyBalance.balance > 0 ? "+" : ""}
+              {badges.energyBalance.balance} {t.common.kcal}
               {badges.energyBalance.isDeficit ? " (deficit)" : " (surplus)"}
             </span>
           </div>

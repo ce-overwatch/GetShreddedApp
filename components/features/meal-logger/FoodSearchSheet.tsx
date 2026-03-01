@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { FoodSearchResult } from "@/lib/types/meal";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { PostLogFeedback } from "./PostLogFeedback";
 
 interface DailySummary {
@@ -43,6 +44,7 @@ interface FoodSearchSheetProps {
 type MealType = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
 
 export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -110,7 +112,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
-      toast.success("Meal logged");
+      toast.success(t.meals.feedback.title);
       if (data.dailySummary) {
         setLogResult({
           calories: data.mealLog.calories,
@@ -122,7 +124,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
       }
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to log meal");
+      toast.error(err.message || t.common.somethingWentWrong);
     },
   });
 
@@ -139,9 +141,9 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
     <Sheet open={open} onOpenChange={handleClose}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Search Foods</SheetTitle>
+          <SheetTitle>{t.meals.foodSearch.title}</SheetTitle>
           <SheetDescription>
-            Search the USDA food database to find nutrition info.
+            {t.meals.foodSearch.placeholder}
           </SheetDescription>
         </SheetHeader>
 
@@ -150,14 +152,14 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={inputRef}
-              placeholder="Search foods (e.g., chicken breast)..."
+              placeholder={t.meals.foodSearch.placeholder}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSelectedFood(null);
               }}
               className="pl-10"
-              aria-label="Search foods"
+              aria-label={t.meals.foodSearch.title}
               data-testid="food-search-input"
             />
           </div>
@@ -173,7 +175,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                   </p>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Per {selectedFood.servingSize}
+                  {t.meals.foodSearch.perServing} ({selectedFood.servingSize})
                 </p>
               </div>
 
@@ -182,30 +184,30 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                   <p className="text-lg font-bold tabular-nums">
                     {Math.round(selectedFood.calories * servings)}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">kcal</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.kcal}</p>
                 </div>
                 <div className="rounded-lg bg-blue-50 p-2 dark:bg-blue-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(selectedFood.protein * servings)}g
+                    {Math.round(selectedFood.protein * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Protein</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.protein}</p>
                 </div>
                 <div className="rounded-lg bg-amber-50 p-2 dark:bg-amber-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(selectedFood.carbs * servings)}g
+                    {Math.round(selectedFood.carbs * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Carbs</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.carbs}</p>
                 </div>
                 <div className="rounded-lg bg-red-50 p-2 dark:bg-red-900/20">
                   <p className="text-lg font-bold tabular-nums">
-                    {Math.round(selectedFood.fat * servings)}g
+                    {Math.round(selectedFood.fat * servings)}{t.common.grams}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Fat</p>
+                  <p className="text-[10px] text-muted-foreground">{t.common.fat}</p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between rounded-lg border p-3">
-                <span className="text-sm font-medium">Servings</span>
+                <span className="text-sm font-medium">{t.meals.foodSearch.perServing}</span>
                 <div className="flex items-center gap-3">
                   <Button
                     variant="outline"
@@ -237,7 +239,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                   htmlFor="search-meal-type"
                   className="mb-1.5 block text-sm font-medium"
                 >
-                  Meal Type
+                  {t.meals.logForm.mealType}
                 </label>
                 <Select
                   value={mealType}
@@ -247,10 +249,10 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="BREAKFAST">Breakfast</SelectItem>
-                    <SelectItem value="LUNCH">Lunch</SelectItem>
-                    <SelectItem value="DINNER">Dinner</SelectItem>
-                    <SelectItem value="SNACK">Snack</SelectItem>
+                    <SelectItem value="BREAKFAST">{t.meals.logForm.breakfast}</SelectItem>
+                    <SelectItem value="LUNCH">{t.meals.logForm.lunch}</SelectItem>
+                    <SelectItem value="DINNER">{t.meals.logForm.dinner}</SelectItem>
+                    <SelectItem value="SNACK">{t.meals.logForm.snack}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -279,7 +281,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                     }}
                   />
                   <Button variant="outline" className="w-full" onClick={handleClose}>
-                    Done
+                    {t.common.done}
                   </Button>
                 </>
               ) : (
@@ -292,7 +294,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                       setServings(1);
                     }}
                   >
-                    Back
+                    {t.common.back}
                   </Button>
                   <Button
                     className="flex-1"
@@ -303,7 +305,7 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                     {logMutation.isPending && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    Log Meal
+                    {t.meals.logForm.submit}
                   </Button>
                 </div>
               )}
@@ -323,13 +325,13 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                 debouncedQuery.length >= 2 &&
                 (!results || results.length === 0) && (
                   <p className="py-8 text-center text-sm text-muted-foreground">
-                    No results found for &ldquo;{debouncedQuery}&rdquo;
+                    {t.meals.foodSearch.noResults}
                   </p>
                 )}
 
               {!isLoading && debouncedQuery.length < 2 && query.length > 0 && (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  Type at least 2 characters to search.
+                  {t.meals.foodSearch.placeholder}
                 </p>
               )}
 
@@ -347,11 +349,11 @@ export function FoodSearchSheet({ open, onOpenChange }: FoodSearchSheetProps) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{food.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {food.calories} kcal &middot; P {food.protein}g &middot; C{" "}
-                      {food.carbs}g &middot; F {food.fat}g
+                      {food.calories} {t.common.kcal} &middot; P {food.protein}{t.common.grams} &middot; C{" "}
+                      {food.carbs}{t.common.grams} &middot; F {food.fat}{t.common.grams}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      per {food.servingSize}
+                      {t.meals.foodSearch.perServing} ({food.servingSize})
                     </p>
                   </div>
                   {food.brand && (

@@ -16,6 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { createCheckInSchema, type CheckInFormInput } from "@/lib/types/check-in";
 
 interface CheckInFormProps {
@@ -23,6 +24,7 @@ interface CheckInFormProps {
 }
 
 export function CheckInForm({ onSuccess }: CheckInFormProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const [showOptional, setShowOptional] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -70,14 +72,14 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
       return json.data;
     },
     onSuccess: (data) => {
-      toast.success("Check-in submitted!");
+      toast.success(t.checkin.form.submit);
       queryClient.invalidateQueries({ queryKey: ["check-in"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       onSuccess?.(data);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Check-in failed");
+      toast.error(error instanceof Error ? error.message : t.common.somethingWentWrong);
     },
   });
 
@@ -93,7 +95,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
           name="weight"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Weight (kg)</FormLabel>
+              <FormLabel>{t.checkin.form.currentWeight} ({t.common.kg})</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -114,7 +116,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
           name="bodyFat"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Body Fat (%)</FormLabel>
+              <FormLabel>{t.checkin.form.currentBodyFat}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -138,7 +140,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
           aria-expanded={showOptional}
           aria-controls="optional-measurements"
         >
-          <span>Optional measurements</span>
+          <span>{t.checkin.form.measurements}</span>
           {showOptional ? (
             <ChevronUp className="h-4 w-4" />
           ) : (
@@ -154,7 +156,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
           <div className="space-y-4 rounded-md border p-3">
             {/* Progress photo */}
             <div>
-              <p className="mb-1.5 text-sm font-medium">Progress Photo</p>
+              <p className="mb-1.5 text-sm font-medium">{t.checkin.form.progressPhoto}</p>
               <input
                 ref={photoInputRef}
                 type="file"
@@ -192,7 +194,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
                   data-testid="check-in-photo-capture"
                 >
                   <Camera className="h-6 w-6 text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground">Add photo</span>
+                  <span className="text-[10px] text-muted-foreground">{t.checkin.form.takePhoto}</span>
                 </button>
               )}
             </div>
@@ -201,7 +203,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
               name="waist"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Waist (cm)</FormLabel>
+                  <FormLabel>{t.checkin.form.waist} ({t.common.cm})</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -221,7 +223,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
               name="chest"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Chest (cm)</FormLabel>
+                  <FormLabel>{t.checkin.form.chest} ({t.common.cm})</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -241,7 +243,7 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
               name="arms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Arms (cm)</FormLabel>
+                  <FormLabel>{t.checkin.form.arms} ({t.common.cm})</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -269,10 +271,10 @@ export function CheckInForm({ onSuccess }: CheckInFormProps) {
           {mutation.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analyzing your progress...
+              {t.checkin.form.submitting}
             </>
           ) : (
-            "Submit Check-in"
+            t.checkin.form.submit
           )}
         </Button>
       </form>

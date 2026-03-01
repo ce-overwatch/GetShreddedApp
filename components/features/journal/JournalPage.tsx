@@ -5,12 +5,14 @@ import { Plus, GitCompare, BookOpen } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { JournalEntryCard } from "./JournalEntryCard";
 import { JournalEntrySheet } from "./JournalEntrySheet";
 import { PhotoCompareSheet } from "./PhotoCompareSheet";
 import type { JournalEntry } from "@/lib/types/journal";
 
 export function JournalPage() {
+  const { t } = useTranslations();
   const [entrySheetOpen, setEntrySheetOpen] = useState(false);
   const [compareMode, setCompareMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -64,7 +66,7 @@ export function JournalPage() {
     <div className="space-y-4" data-testid="journal-page">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Journal</h1>
+        <h1 className="text-xl font-bold">{t.journal.title}</h1>
         <div className="flex items-center gap-2">
           {compareMode ? (
             <>
@@ -73,7 +75,7 @@ export function JournalPage() {
                 size="sm"
                 onClick={exitCompareMode}
               >
-                Cancel
+                {t.common.cancel}
               </Button>
               <Button
                 size="sm"
@@ -81,7 +83,7 @@ export function JournalPage() {
                 disabled={selectedIds.length !== 2}
                 data-testid="journal-compare-confirm"
               >
-                Compare ({selectedIds.length}/2)
+                {t.journal.photoCompare.title} ({selectedIds.length}/2)
               </Button>
             </>
           ) : (
@@ -94,7 +96,7 @@ export function JournalPage() {
                   data-testid="journal-compare-btn"
                 >
                   <GitCompare className="mr-1.5 h-4 w-4" />
-                  Compare
+                  {t.journal.photoCompare.title}
                 </Button>
               )}
               <Button
@@ -103,7 +105,7 @@ export function JournalPage() {
                 data-testid="journal-add-btn"
               >
                 <Plus className="mr-1.5 h-4 w-4" />
-                Add
+                {t.journal.addEntry}
               </Button>
             </>
           )}
@@ -129,10 +131,7 @@ export function JournalPage() {
           <BookOpen className="h-10 w-10 text-muted-foreground/40" />
           <div>
             <p className="text-sm font-medium text-muted-foreground">
-              No entries yet
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Start tracking your progress with photos and measurements
+              {t.journal.noEntries}
             </p>
           </div>
           <Button
@@ -141,7 +140,7 @@ export function JournalPage() {
             onClick={() => setEntrySheetOpen(true)}
           >
             <Plus className="mr-1.5 h-4 w-4" />
-            Add First Entry
+            {t.journal.addEntry}
           </Button>
         </div>
       ) : (

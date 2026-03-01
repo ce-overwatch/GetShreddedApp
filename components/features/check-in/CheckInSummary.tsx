@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ArrowRight, TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import type { CheckInAISummary, CheckInAdjustment } from "@/lib/types/check-in";
 
 interface PreviousWeekData {
@@ -38,6 +39,7 @@ export function CheckInSummary({
   currentBodyFat,
   previousWeek,
 }: CheckInSummaryProps) {
+  const { t } = useTranslations();
   const assessment = ASSESSMENT_CONFIG[summary.progressAssessment];
 
   return (
@@ -52,33 +54,33 @@ export function CheckInSummary({
       {previousWeek ? (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Week-over-Week</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.checkin.summary.weekOverWeek}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               <ComparisonRow
-                label="Weight"
+                label={t.checkin.summary.weightChange}
                 previous={previousWeek.weight}
                 current={currentWeight ?? null}
                 unit="kg"
                 lowerIsBetter
               />
               <ComparisonRow
-                label="Body Fat"
+                label={t.checkin.summary.bodyFatChange}
                 previous={previousWeek.bodyFat}
                 current={currentBodyFat ?? null}
                 unit="%"
                 lowerIsBetter
               />
               <ComparisonRow
-                label="Nutrition Adherence"
+                label={t.checkin.summary.nutritionAdherence}
                 previous={previousWeek.nutritionAdherence}
                 current={nutritionAdherence}
                 unit="%"
                 lowerIsBetter={false}
               />
               <ComparisonRow
-                label="Training Adherence"
+                label={t.checkin.summary.trainingAdherence}
                 previous={previousWeek.trainingAdherence}
                 current={trainingAdherence}
                 unit="%"
@@ -91,7 +93,7 @@ export function CheckInSummary({
         <Card>
           <CardContent className="pt-4">
             <p className="text-center text-xs text-muted-foreground">
-              First check-in — no comparison available
+              {t.checkin.summary.noAdjustments}
             </p>
           </CardContent>
         </Card>
@@ -102,14 +104,14 @@ export function CheckInSummary({
         <CardContent className="space-y-3 pt-4">
           <div>
             <div className="mb-1 flex items-center justify-between text-sm">
-              <span>Nutrition Adherence</span>
+              <span>{t.checkin.summary.nutritionAdherence}</span>
               <span className="font-medium">{nutritionAdherence}%</span>
             </div>
             <Progress value={nutritionAdherence} />
           </div>
           <div>
             <div className="mb-1 flex items-center justify-between text-sm">
-              <span>Training Adherence</span>
+              <span>{t.checkin.summary.trainingAdherence}</span>
               <span className="font-medium">{trainingAdherence}%</span>
             </div>
             <Progress value={trainingAdherence} />
@@ -121,7 +123,7 @@ export function CheckInSummary({
       {summary.adjustments.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Program Adjustments</CardTitle>
+            <CardTitle className="text-sm font-medium">{t.checkin.summary.programAdjustments}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {summary.adjustments.map((adj, i) => (
@@ -141,7 +143,7 @@ export function CheckInSummary({
       {/* Focus Next Week */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Focus This Week</CardTitle>
+          <CardTitle className="text-sm font-medium">{t.checkin.summary.nextWeekFocus}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">{summary.focusNextWeek}</p>
@@ -202,8 +204,17 @@ function ComparisonRow({
 }
 
 function AdjustmentRow({ adjustment }: { adjustment: CheckInAdjustment }) {
+  const { t } = useTranslations();
+
+  const FIELD_LABELS: Record<string, string> = {
+    dailyCalories: t.common.calories,
+    proteinGrams: t.common.protein,
+    carbsGrams: t.common.carbs,
+    fatGrams: t.common.fat,
+  };
+
   const label = FIELD_LABELS[adjustment.field] ?? adjustment.field;
-  const unit = adjustment.field === "dailyCalories" ? " kcal" : "g";
+  const unit = adjustment.field === "dailyCalories" ? ` ${t.common.kcal}` : t.common.grams;
 
   return (
     <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2 text-sm">
@@ -220,10 +231,3 @@ function AdjustmentRow({ adjustment }: { adjustment: CheckInAdjustment }) {
     </div>
   );
 }
-
-const FIELD_LABELS: Record<string, string> = {
-  dailyCalories: "Daily Calories",
-  proteinGrams: "Protein",
-  carbsGrams: "Carbs",
-  fatGrams: "Fat",
-};

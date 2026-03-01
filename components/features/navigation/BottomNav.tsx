@@ -4,21 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Calendar, BookOpen, BarChart3, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const tabs = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/journal", label: "Journal", icon: BookOpen },
-  { href: "/insights", label: "Insights", icon: BarChart3 },
-  { href: "/profile", label: "Profile", icon: User },
-] as const;
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { t } = useTranslations();
+
+  const tabs = [
+    { href: "/home", label: t.nav.home, icon: Home },
+    { href: "/calendar", label: t.nav.calendar, icon: Calendar },
+    { href: "/journal", label: t.nav.journal, icon: BookOpen },
+    { href: "/insights", label: t.nav.insights, icon: BarChart3 },
+    { href: "/profile", label: t.nav.profile, icon: User },
+  ];
 
   return (
     <nav
-      aria-label="Main navigation"
+      aria-label={t.nav.mainNavigation}
       data-testid="bottom-nav"
       className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[env(safe-area-inset-bottom)]"
     >

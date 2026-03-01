@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { ActivityLogSheet } from "./ActivityLogSheet";
 import type { DailyActivityData } from "@/lib/types/activity";
 import { ACTIVITY_LEVEL_OPTIONS } from "@/lib/types/activity";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 export function ActivityLogCard() {
+  const { t } = useTranslations();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const { data } = useQuery<DailyActivityData | null>({
@@ -41,22 +43,22 @@ export function ActivityLogCard() {
             {levelLabel ? (
               <>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium">Daily Activity</p>
+                  <p className="text-sm font-medium">{t.dashboard.activity.title}</p>
                   <Badge variant="secondary" className="text-xs">
                     {levelLabel}
                   </Badge>
                 </div>
                 {data?.steps != null && (
                   <p className="text-xs text-muted-foreground">
-                    {data.steps.toLocaleString()} steps
+                    {data.steps.toLocaleString()} {t.dashboard.activity.steps.toLowerCase()}
                   </p>
                 )}
               </>
             ) : (
               <>
-                <p className="text-sm font-medium">Log Daily Activity</p>
+                <p className="text-sm font-medium">{t.dashboard.activity.logActivity}</p>
                 <p className="text-xs text-muted-foreground">
-                  Tap to record your activity level
+                  {t.dashboard.activity.activityLevel}
                 </p>
               </>
             )}

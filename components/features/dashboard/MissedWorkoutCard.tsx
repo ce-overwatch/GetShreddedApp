@@ -4,6 +4,7 @@ import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { MissedWorkout } from "@/lib/types/program";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface MissedWorkoutCardProps {
   missedWorkouts: MissedWorkout[];
@@ -16,6 +17,7 @@ export function MissedWorkoutCard({
   rescheduling,
   onReschedule,
 }: MissedWorkoutCardProps) {
+  const { t } = useTranslations();
   if (missedWorkouts.length === 0) return null;
 
   return (
@@ -23,7 +25,7 @@ export function MissedWorkoutCard({
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
           <AlertTriangle className="h-4 w-4" />
-          Missed Workouts
+          {t.dashboard.missedWorkout.title}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -35,7 +37,7 @@ export function MissedWorkoutCard({
             <div>
               <p className="text-sm font-medium">{workout.workoutName}</p>
               <p className="text-xs capitalize text-muted-foreground">
-                Scheduled {workout.originalDay}
+                {t.common.planned} {workout.originalDay}
               </p>
             </div>
             <Button
@@ -50,7 +52,7 @@ export function MissedWorkoutCard({
               ) : (
                 <RotateCcw className="mr-1 h-3.5 w-3.5" />
               )}
-              Reschedule
+              {t.dashboard.missedWorkout.reschedule}
             </Button>
           </div>
         ))}

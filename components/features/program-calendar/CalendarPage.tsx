@@ -8,6 +8,7 @@ import { MonthCalendar } from "./MonthCalendar";
 import { WeekCalendar } from "./WeekCalendar";
 import { DayDetail } from "./DayDetail";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 type CalendarView = "month" | "week";
 
@@ -32,6 +33,7 @@ async function fetchCalendar(month: number, year: number): Promise<CalendarData>
 }
 
 export function CalendarPage() {
+  const { t } = useTranslations();
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth());
   const [year, setYear] = useState(now.getFullYear());
@@ -91,7 +93,7 @@ export function CalendarPage() {
     return (
       <div className="flex h-64 items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Failed to load calendar"}
+          {error instanceof Error ? error.message : t.common.somethingWentWrong}
         </p>
       </div>
     );
@@ -100,13 +102,13 @@ export function CalendarPage() {
   if (data.programStartDate === null) {
     return (
       <div className="space-y-4" data-testid="calendar-page">
-        <h1 className="text-2xl font-bold">Calendar</h1>
+        <h1 className="text-2xl font-bold">{t.calendar.title}</h1>
         <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
           <CalendarOff className="h-10 w-10 text-muted-foreground/40" />
           <div>
-            <p className="text-sm font-medium text-muted-foreground">No active program</p>
+            <p className="text-sm font-medium text-muted-foreground">{t.common.noData}</p>
             <p className="text-xs text-muted-foreground">
-              Complete onboarding to generate your personalized program calendar.
+              {t.insights.weeklyReports.noReports}
             </p>
           </div>
         </div>
@@ -117,7 +119,7 @@ export function CalendarPage() {
   return (
     <div className="space-y-4" data-testid="calendar-page">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Calendar</h1>
+        <h1 className="text-2xl font-bold">{t.calendar.title}</h1>
         <div className="flex gap-1 rounded-lg border p-0.5">
           <Button
             variant={view === "month" ? "default" : "ghost"}
@@ -125,7 +127,7 @@ export function CalendarPage() {
             className="h-7 px-3 text-xs"
             onClick={() => setView("month")}
           >
-            Month
+            {t.calendar.views.month}
           </Button>
           <Button
             variant={view === "week" ? "default" : "ghost"}
@@ -133,7 +135,7 @@ export function CalendarPage() {
             className="h-7 px-3 text-xs"
             onClick={() => setView("week")}
           >
-            Week
+            {t.calendar.views.week}
           </Button>
         </div>
       </div>

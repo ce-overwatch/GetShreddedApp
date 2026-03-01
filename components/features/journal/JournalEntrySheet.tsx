@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface JournalEntrySheetProps {
   open: boolean;
@@ -22,6 +23,7 @@ interface JournalEntrySheetProps {
 }
 
 export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps) {
+  const { t } = useTranslations();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -51,7 +53,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image too large. Maximum 5MB.");
+      toast.error(t.common.error);
       return;
     }
 
@@ -84,11 +86,11 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
         }
       }
       queryClient.invalidateQueries({ queryKey: ["journal"] });
-      toast.success("Journal entry added");
+      toast.success(t.journal.entrySheet.save);
       handleOpenChange(false);
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Failed to save entry");
+      toast.error(err instanceof Error ? err.message : t.common.somethingWentWrong);
     },
   });
 
@@ -102,7 +104,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
     if (photoPreview) data.photoUrl = "local";
 
     if (Object.keys(data).length === 0) {
-      toast.error("Please enter at least one measurement or photo");
+      toast.error(t.common.somethingWentWrong);
       return;
     }
 
@@ -116,9 +118,9 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>New Journal Entry</SheetTitle>
+          <SheetTitle>{t.journal.entrySheet.title}</SheetTitle>
           <SheetDescription>
-            Record your progress with a photo or measurements.
+            {t.checkin.sheet.description}
           </SheetDescription>
         </SheetHeader>
 
@@ -161,7 +163,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
             >
               <Camera className="h-6 w-6 text-muted-foreground group-hover:text-primary" />
               <p className="text-xs text-muted-foreground">
-                Tap to add progress photo
+                {t.checkin.form.takePhoto}
               </p>
             </button>
           )}
@@ -169,7 +171,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
           {/* Measurements */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="journal-weight">Weight (kg)</Label>
+              <Label htmlFor="journal-weight">{t.checkin.form.currentWeight} ({t.common.kg})</Label>
               <Input
                 id="journal-weight"
                 type="number"
@@ -182,7 +184,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="journal-bodyfat">Body Fat %</Label>
+              <Label htmlFor="journal-bodyfat">{t.checkin.form.currentBodyFat}</Label>
               <Input
                 id="journal-bodyfat"
                 type="number"
@@ -195,7 +197,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="journal-waist">Waist (cm)</Label>
+              <Label htmlFor="journal-waist">{t.checkin.form.waist} ({t.common.cm})</Label>
               <Input
                 id="journal-waist"
                 type="number"
@@ -207,7 +209,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="journal-chest">Chest (cm)</Label>
+              <Label htmlFor="journal-chest">{t.checkin.form.chest} ({t.common.cm})</Label>
               <Input
                 id="journal-chest"
                 type="number"
@@ -219,7 +221,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="journal-arms">Arms (cm)</Label>
+              <Label htmlFor="journal-arms">{t.checkin.form.arms} ({t.common.cm})</Label>
               <Input
                 id="journal-arms"
                 type="number"
@@ -241,7 +243,7 @@ export function JournalEntrySheet({ open, onOpenChange }: JournalEntrySheetProps
             {mutation.isPending && (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             )}
-            Save Entry
+            {t.journal.entrySheet.save}
           </Button>
         </div>
       </SheetContent>

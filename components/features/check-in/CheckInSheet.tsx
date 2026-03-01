@@ -10,6 +10,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { CheckInForm } from "./CheckInForm";
 import { CheckInSummary } from "./CheckInSummary";
 import type { CheckInAISummary } from "@/lib/types/check-in";
@@ -31,6 +32,7 @@ interface CheckInRecord {
 }
 
 export function CheckInSheet({ open, onOpenChange, currentWeek }: CheckInSheetProps) {
+  const { t } = useTranslations();
   const [justSubmitted, setJustSubmitted] = useState<{
     aiSummary: CheckInAISummary;
     nutritionAdherence: number;
@@ -75,7 +77,7 @@ export function CheckInSheet({ open, onOpenChange, currentWeek }: CheckInSheetPr
     <Sheet open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) setJustSubmitted(null); }}>
       <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Weekly Check-in — Week {currentWeek}</SheetTitle>
+          <SheetTitle>{t.checkin.sheet.title} — {t.common.week} {currentWeek}</SheetTitle>
         </SheetHeader>
 
         <div className="mt-4 space-y-6">
@@ -109,7 +111,7 @@ export function CheckInSheet({ open, onOpenChange, currentWeek }: CheckInSheetPr
             <>
               <Separator />
               <div>
-                <h3 className="mb-3 text-sm font-medium">Past Check-ins</h3>
+                <h3 className="mb-3 text-sm font-medium">{t.checkin.sheet.title}</h3>
                 <div className="space-y-3">
                   {checkIns
                     .filter((c) => c.weekNumber !== currentWeek || currentWeekCheckIn)
@@ -120,10 +122,10 @@ export function CheckInSheet({ open, onOpenChange, currentWeek }: CheckInSheetPr
                         className="rounded-md border p-3 text-sm"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-medium">Week {c.weekNumber}</span>
+                          <span className="font-medium">{t.common.week} {c.weekNumber}</span>
                           <span className="text-muted-foreground">
-                            {c.weight ? `${c.weight} kg` : ""}{" "}
-                            {c.bodyFat ? `· ${c.bodyFat}% BF` : ""}
+                            {c.weight ? `${c.weight} ${t.common.kg}` : ""}{" "}
+                            {c.bodyFat ? `· ${c.bodyFat}%` : ""}
                           </span>
                         </div>
                         {c.aiSummary ? (
