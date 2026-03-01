@@ -8,6 +8,7 @@ import { BasicInfoStep } from "@/components/onboarding/steps/BasicInfoStep";
 import { GoalsStep } from "@/components/onboarding/steps/GoalsStep";
 import { ActivityStep } from "@/components/onboarding/steps/ActivityStep";
 import { DietaryInfoStep } from "@/components/onboarding/steps/DietaryInfoStep";
+import { EatingDiaryStep } from "@/components/onboarding/steps/EatingDiaryStep";
 import { FavoriteFoodsStep } from "@/components/onboarding/steps/FavoriteFoodsStep";
 import { MealPreferencesStep } from "@/components/onboarding/steps/MealPreferencesStep";
 import { WorkoutPreferencesStep } from "@/components/onboarding/steps/WorkoutPreferencesStep";
@@ -77,22 +78,24 @@ export default function OnboardingPage() {
             dietaryRestrictions: state.dietaryRestrictions,
           };
         case 5:
-          return { favoriteFoods: state.favoriteFoods };
+          return { eatingDiary: state.eatingDiary };
         case 6:
+          return { favoriteFoods: state.favoriteFoods };
+        case 7:
           return {
             preferredMealCount: state.preferredMealCount,
             mealTiming: state.mealTiming,
           };
-        case 7:
+        case 8:
           return {
             preferredWorkoutTypes: state.preferredWorkoutTypes,
             availableEquipment: state.availableEquipment,
           };
-        case 8:
-          return { trainingDays: state.trainingDays };
         case 9:
-          return { dietaryApproach: state.dietaryApproach };
+          return { trainingDays: state.trainingDays };
         case 10:
+          return { dietaryApproach: state.dietaryApproach };
+        case 11:
           return { coachingTone: state.coachingTone };
         default:
           return {};
@@ -116,7 +119,7 @@ export default function OnboardingPage() {
     setPhase("generating");
 
     // Save coaching tone first
-    await saveStepData(10, { coachingTone: state.coachingTone });
+    await saveStepData(11, { coachingTone: state.coachingTone });
 
     try {
       const res = await fetch("/api/ai/generate-program", {
@@ -134,7 +137,7 @@ export default function OnboardingPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate program");
       setPhase("steps");
-      setCurrentStep(10);
+      setCurrentStep(11);
     } finally {
       setIsGenerating(false);
     }
@@ -241,9 +244,12 @@ export default function OnboardingPage() {
         <DietaryInfoStep data={state} onToggle={toggleArrayItem} onNext={goNext} onBack={goBack} />
       )}
       {currentStep === 5 && (
-        <FavoriteFoodsStep data={state} onToggle={toggleArrayItem} onNext={goNext} onBack={goBack} />
+        <EatingDiaryStep data={state} onUpdate={setField} onNext={goNext} onBack={goBack} />
       )}
       {currentStep === 6 && (
+        <FavoriteFoodsStep data={state} onToggle={toggleArrayItem} onNext={goNext} onBack={goBack} />
+      )}
+      {currentStep === 7 && (
         <MealPreferencesStep
           data={state}
           onUpdate={setField}
@@ -252,16 +258,16 @@ export default function OnboardingPage() {
           onBack={goBack}
         />
       )}
-      {currentStep === 7 && (
+      {currentStep === 8 && (
         <WorkoutPreferencesStep data={state} onToggle={toggleArrayItem} onNext={goNext} onBack={goBack} />
       )}
-      {currentStep === 8 && (
+      {currentStep === 9 && (
         <TrainingScheduleStep data={state} onToggle={toggleArrayItem} onNext={goNext} onBack={goBack} />
       )}
-      {currentStep === 9 && (
+      {currentStep === 10 && (
         <DietaryApproachStep data={state} onUpdate={setField} onNext={goNext} onBack={goBack} />
       )}
-      {currentStep === 10 && (
+      {currentStep === 11 && (
         <CoachingToneStep
           data={state}
           onUpdate={setField}

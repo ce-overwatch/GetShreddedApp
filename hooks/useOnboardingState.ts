@@ -17,6 +17,7 @@ const initialState: OnboardingData = {
   exerciseTypes: [],
   allergies: [],
   dietaryRestrictions: [],
+  eatingDiary: null,
   favoriteFoods: [],
   preferredMealCount: null,
   mealTiming: [],

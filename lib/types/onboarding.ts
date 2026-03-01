@@ -60,6 +60,15 @@ export const coachingToneSchema = z.object({
   coachingTone: z.enum(["SCIENCE_COACH", "MOTIVATIONAL_TRAINER", "CALM_MENTOR"]),
 });
 
+export interface DayMeals {
+  breakfast: string;
+  lunch: string;
+  dinner: string;
+  snacks: string;
+}
+
+export type EatingDiary = Record<string, DayMeals>;
+
 export interface OnboardingData {
   // Step 1: Basic Info
   age: number | null;
@@ -78,21 +87,23 @@ export interface OnboardingData {
   // Step 4: Dietary Info
   allergies: string[];
   dietaryRestrictions: string[];
-  // Step 5: Favorite Foods
+  // Step 5: Eating Diary (optional)
+  eatingDiary: EatingDiary | null;
+  // Step 6: Favorite Foods
   favoriteFoods: string[];
-  // Step 6: Meal Preferences
+  // Step 7: Meal Preferences
   preferredMealCount: number | null;
   mealTiming: string[];
-  // Step 7: Workout Preferences
+  // Step 8: Workout Preferences
   preferredWorkoutTypes: string[];
-  // Step 8: Equipment
+  // Step 9: Equipment
   availableEquipment: string[];
-  // Step 9: Training Schedule
+  // Step 10: Training Schedule
   trainingDays: string[];
-  // Step 10: Dietary Approach
+  // Step 11: Dietary Approach
   dietaryApproach: string | null;
-  // Step 11: Coaching Tone
+  // Step 12: Coaching Tone
   coachingTone: string | null;
 }
 
-export const TOTAL_STEPS = 11;
+export const TOTAL_STEPS = 12;

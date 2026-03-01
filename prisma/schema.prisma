@@ -153,11 +153,14 @@ model UserProfile {
   exerciseFrequency Int?   // days per week
   exerciseTypes    String[] // e.g., ["strength", "cardio", "yoga"]
 
-  // Dietary info (Step 5)
+  // Dietary info (Step 4)
   allergies          String[]
   dietaryRestrictions String[]
 
-  // Preferences (Steps 6-10)
+  // Eating diary (Step 5 — optional)
+  eatingDiary        Json?
+
+  // Preferences (Steps 6-11)
   favoriteFoods      String[]
   preferredMealCount Int?
   mealTiming         String[] // e.g., ["breakfast", "lunch", "dinner"]

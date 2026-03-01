@@ -80,6 +80,23 @@ export const DIETARY_RESTRICTIONS = [
   { value: "low-fodmap", label: "Low FODMAP" },
 ];
 
+export const EATING_DIARY_DAYS = [
+  { value: "monday", label: "Monday", short: "Mon" },
+  { value: "tuesday", label: "Tuesday", short: "Tue" },
+  { value: "wednesday", label: "Wednesday", short: "Wed" },
+  { value: "thursday", label: "Thursday", short: "Thu" },
+  { value: "friday", label: "Friday", short: "Fri" },
+  { value: "saturday", label: "Saturday", short: "Sat" },
+  { value: "sunday", label: "Sunday", short: "Sun" },
+];
+
+export const MEAL_SLOTS = [
+  { value: "breakfast", label: "Breakfast", placeholder: "e.g., 2 eggs, toast with butter, coffee with milk" },
+  { value: "lunch", label: "Lunch", placeholder: "e.g., chicken salad wrap, apple, water" },
+  { value: "dinner", label: "Dinner", placeholder: "e.g., grilled salmon, rice, steamed broccoli" },
+  { value: "snacks", label: "Snacks", placeholder: "e.g., protein bar, handful of almonds, banana" },
+];
+
 export const FAVORITE_FOODS = [
   { value: "chicken", label: "Chicken" },
   { value: "beef", label: "Beef" },
