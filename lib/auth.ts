@@ -50,22 +50,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider === "google" && user.id) {
-        const profile = await prisma.userProfile.findUnique({
-          where: { userId: user.id },
-        });
-        if (!profile) {
-          await prisma.userProfile.create({
-            data: { userId: user.id, onboardingStep: 0, onboardingComplete: false },
-          });
-        }
-      }
-      return true;
-    },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.id = user.id;
+      }
+
+      // Auto-create UserProfile for new Google OAuth users
+      if (account?.provider === "google" && user?.id) {
+        try {
+          const profile = await prisma.userProfile.findUnique({
+            where: { userId: user.id },
+          });
+          if (!profile) {
+            await prisma.userProfile.create({
+              data: { userId: user.id, onboardingStep: 0, onboardingComplete: false },
+            });
+          }
+        } catch (e) {
+          console.error("[auth] Failed to create UserProfile for Google user:", e);
+        }
       }
 
       // On subsequent requests, check if sessions were invalidated
