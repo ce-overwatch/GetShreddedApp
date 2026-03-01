@@ -1,5 +1,13 @@
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { LandingPage } from "@/components/landing/LandingPage";
 
-export default function RootPage() {
-  redirect("/home");
+export default async function RootPage() {
+  const session = await auth();
+
+  if (session?.user) {
+    redirect("/home");
+  }
+
+  return <LandingPage />;
 }

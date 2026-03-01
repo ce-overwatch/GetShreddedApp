@@ -3,12 +3,16 @@ import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 const publicPaths = ["/login", "/signup", "/forgot-password", "/reset-password", "/api/auth"];
+const exactPublicPaths = ["/"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Allow public paths
-  if (publicPaths.some((path) => pathname.startsWith(path))) {
+  if (
+    exactPublicPaths.includes(pathname) ||
+    publicPaths.some((path) => pathname.startsWith(path))
+  ) {
     return NextResponse.next();
   }
 
