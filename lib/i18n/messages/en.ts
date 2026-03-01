@@ -116,6 +116,8 @@ const en = {
   },
 
   auth: {
+    continueWithGoogle: "Continue with Google",
+    orDivider: "or",
     login: {
       title: "Welcome back",
       description: "Sign in to continue your transformation",

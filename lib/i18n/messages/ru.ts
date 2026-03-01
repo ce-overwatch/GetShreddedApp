@@ -118,6 +118,8 @@ const ru: Messages = {
   },
 
   auth: {
+    continueWithGoogle: "Продолжить с Google",
+    orDivider: "или",
     login: {
       title: "С возвращением",
       description: "Войдите, чтобы продолжить трансформацию",

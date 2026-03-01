@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import {
   Card,
   CardContent,
@@ -85,6 +86,26 @@ export function SignupForm() {
           {t.auth.signup.description}
         </CardDescription>
       </CardHeader>
+      <CardContent className="space-y-4">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => signIn("google", { callbackUrl: "/home" })}
+          data-testid="signup-google"
+        >
+          <GoogleIcon className="mr-2 h-4 w-4" />
+          {t.auth.continueWithGoogle}
+        </Button>
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-card px-2 text-muted-foreground">{t.auth.orDivider}</span>
+          </div>
+        </div>
+      </CardContent>
       <form onSubmit={onSubmit}>
         <CardContent className="space-y-4">
           {error && (
