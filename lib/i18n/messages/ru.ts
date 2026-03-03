@@ -465,6 +465,8 @@ const ru: Messages = {
       totalCalories: "Итого: {calories} ккал",
       mealCalories: "{calories} ккал",
       viewDetails: "Подробнее",
+      deleteTitle: "Удалить запись о еде",
+      deleteDescription: "Вы уверены, что хотите удалить \"{name}\"? Дневные итоги будут обновлены.",
     },
 
     workout: {

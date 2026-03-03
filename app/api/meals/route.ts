@@ -73,6 +73,48 @@ export async function POST(req: NextRequest) {
   }
 }
 
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await req.json();
+    if (!id || typeof id !== "string") {
+      return NextResponse.json(
+        { success: false, error: "Meal log ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Ensure the meal belongs to this user
+    const meal = await prisma.mealLog.findFirst({
+      where: { id, userId: session.user.id },
+    });
+
+    if (!meal) {
+      return NextResponse.json(
+        { success: false, error: "Meal log not found" },
+        { status: 404 }
+      );
+    }
+
+    await prisma.mealLog.delete({ where: { id } });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Delete meal log error:", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to delete meal" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function GET(req: NextRequest) {
   try {
     const session = await auth();

@@ -1,10 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, MessageCircle, History, ScanBarcode, Search, UtensilsCrossed } from "lucide-react";
+import { Plus, MessageCircle, History, ScanBarcode, Search, UtensilsCrossed, Trash2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { MealLogSheet } from "@/components/features/meal-logger/MealLogSheet";
 import { ConsultationSheet } from "@/components/features/consultation/ConsultationSheet";
 import { QuickAddSheet } from "@/components/features/meal-logger/QuickAddSheet";
@@ -20,11 +32,27 @@ interface TodayMealsProps {
 
 export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
   const { t } = useTranslations();
+  const queryClient = useQueryClient();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [consultOpen, setConsultOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
   const [foodSearchOpen, setFoodSearchOpen] = useState(false);
+
+  const deleteMutation = useMutation({
+    mutationFn: async (mealId: string) => {
+      const res = await fetch("/api/meals", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: mealId }),
+      });
+      if (!res.ok) throw new Error("Failed to delete meal");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard", "today"] });
+    },
+  });
 
   return (
     <>
@@ -105,16 +133,47 @@ export function TodayMeals({ plannedMeals, loggedMeals }: TodayMealsProps) {
               key={meal.id}
               className="flex items-center justify-between rounded-lg border p-3"
             >
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{meal.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {meal.calories} {t.common.kcal} &middot; P {Math.round(meal.protein)}{t.common.grams} &middot; C{" "}
                   {Math.round(meal.carbs)}{t.common.grams} &middot; F {Math.round(meal.fat)}{t.common.grams}
                 </p>
               </div>
-              <Badge variant="secondary" className="text-[10px]">
-                {meal.mealType}
-              </Badge>
+              <div className="flex items-center gap-1.5">
+                <Badge variant="secondary" className="text-[10px]">
+                  {meal.mealType}
+                </Badge>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                      data-testid={`delete-meal-${meal.id}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>{t.dashboard.meals.deleteTitle}</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {t.dashboard.meals.deleteDescription.replace("{name}", meal.name)}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => deleteMutation.mutate(meal.id)}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        {t.common.delete}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
             </div>
           ))}
 

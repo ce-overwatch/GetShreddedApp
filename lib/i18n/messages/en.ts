@@ -464,6 +464,8 @@ const en = {
       totalCalories: "Total: {calories} kcal",
       mealCalories: "{calories} kcal",
       viewDetails: "View details",
+      deleteTitle: "Delete meal entry",
+      deleteDescription: "Are you sure you want to delete \"{name}\"? This will update your daily totals.",
     },
 
     workout: {

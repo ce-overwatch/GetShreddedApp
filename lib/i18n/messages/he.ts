@@ -465,6 +465,8 @@ const he: Messages = {
       totalCalories: "סה״כ: {calories} קק״ל",
       mealCalories: "{calories} קק״ל",
       viewDetails: "צפה בפרטים",
+      deleteTitle: "מחק רשומת ארוחה",
+      deleteDescription: "האם אתה בטוח שברצונך למחוק את \"{name}\"? הסיכומים היומיים יעודכנו.",
     },
 
     workout: {
