@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import type { Locale } from "./config";
-import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME } from "./config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME, RTL_LOCALES } from "./config";
 import type { Messages } from "./messages/en";
 import { getMessages } from "./index";
 
@@ -37,8 +37,9 @@ export function LanguageProvider({
     setLocaleState(newLocale);
     // Persist to cookie (365 days)
     document.cookie = `${LOCALE_COOKIE_NAME}=${newLocale};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
-    // Update html lang attribute
+    // Update html lang and dir attributes
     document.documentElement.lang = newLocale;
+    document.documentElement.dir = RTL_LOCALES.includes(newLocale) ? "rtl" : "ltr";
   }, []);
 
   const value = useMemo(

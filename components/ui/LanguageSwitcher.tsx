@@ -2,7 +2,13 @@
 
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Button } from "@/components/ui/button";
-import { LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
 
 interface LanguageSwitcherProps {
   variant?: "ghost" | "outline" | "default";
@@ -16,17 +22,30 @@ export function LanguageSwitcher({
   className,
 }: LanguageSwitcherProps) {
   const { locale, setLocale } = useLanguage();
-  const otherLocale: Locale = locale === "en" ? "ru" : "en";
 
   return (
-    <Button
-      variant={variant}
-      size={size}
-      onClick={() => setLocale(otherLocale)}
-      className={className}
-      aria-label={`Switch to ${LOCALE_LABELS[otherLocale]}`}
-    >
-      {otherLocale.toUpperCase()}
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant={variant}
+          size={size}
+          className={className}
+          aria-label="Switch language"
+        >
+          {locale.toUpperCase()}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {LOCALES.map((loc) => (
+          <DropdownMenuItem
+            key={loc}
+            onClick={() => setLocale(loc as Locale)}
+            className={loc === locale ? "font-semibold" : ""}
+          >
+            {LOCALE_LABELS[loc as Locale]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

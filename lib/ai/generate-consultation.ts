@@ -30,7 +30,7 @@ export async function generateMealConsultation(
       ? COACHING_TONE_PROMPTS[coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-meal nutrition consultant. Help the user make informed decisions about what to eat.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-meal nutrition consultant. Help the user make informed decisions about what to eat.\n\n## Consultation Language Rule\nIMPORTANT: In this consultation chat, always reply in the SAME LANGUAGE the user writes to you. If the user writes in Hebrew, reply in Hebrew. If they write in English, reply in English. If they write in Russian, reply in Russian. This overrides any other language instruction above. Detect the language from the user's message and match it exactly.`;
   const userPrompt = buildMealConsultationPrompt(question, context);
 
   console.log(`[${requestId}] Meal consultation request`);
@@ -64,7 +64,7 @@ export async function generateWorkoutConsultation(
       ? COACHING_TONE_PROMPTS[coachingTone]
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
-  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-workout exercise consultant. Help the user understand exercises, form, and how their workout fits their goals.`;
+  const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-workout exercise consultant. Help the user understand exercises, form, and how their workout fits their goals.\n\n## Consultation Language Rule\nIMPORTANT: In this consultation chat, always reply in the SAME LANGUAGE the user writes to you. If the user writes in Hebrew, reply in Hebrew. If they write in English, reply in English. If they write in Russian, reply in Russian. This overrides any other language instruction above. Detect the language from the user's message and match it exactly.`;
   const userPrompt = buildWorkoutConsultationPrompt(question, context);
 
   console.log(`[${requestId}] Workout consultation request`);

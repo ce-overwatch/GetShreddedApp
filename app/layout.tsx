@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/app/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
-import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
+import { getLocaleFromCookie, LOCALE_COOKIE_NAME, RTL_LOCALES } from "@/lib/i18n";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,7 +45,7 @@ export default async function RootLayout({
   const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning

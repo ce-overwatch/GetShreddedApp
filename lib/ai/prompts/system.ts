@@ -35,6 +35,10 @@ const LOCALE_INSTRUCTIONS: Record<Locale, string> = {
 
 ## Language Instruction
 Always respond in Russian. Use Russian for all text content including meal names, coaching notes, weekly summaries, and feedback. Keep exercise names in English with a Russian translation in parentheses on first mention (e.g., "Bench Press (Жим лёжа)"). JSON keys must remain in English.`,
+  he: `
+
+## Language Instruction
+Always respond in Hebrew. Use Hebrew for all text content including meal names, coaching notes, weekly summaries, and feedback. Keep exercise names in English with a Hebrew translation in parentheses on first mention (e.g., "Bench Press (לחיצת חזה)"). JSON keys must remain in English.`,
 };
 
 /**

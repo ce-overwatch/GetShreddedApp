@@ -125,6 +125,11 @@
   }
 }
 
+/* Hebrew font fallback — Geist doesn't include Hebrew glyphs */
+[dir="rtl"] {
+  font-family: var(--font-geist-sans), "Segoe UI", "Arial", "Helvetica", "Tahoma", sans-serif;
+}
+
 /* Accessibility: visible focus indicators for all interactive elements */
 @layer components {
   a:focus-visible,
