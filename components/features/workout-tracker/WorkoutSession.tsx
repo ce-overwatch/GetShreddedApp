@@ -59,6 +59,7 @@ export function WorkoutSession() {
       if (!json.success) throw new Error(json.error);
       return json.data;
     },
+    staleTime: 5 * 60 * 1000,
     select: (d) => {
       if (!initialized && d.plannedWorkout) {
         setExercises(buildExerciseLogs(d.plannedWorkout));

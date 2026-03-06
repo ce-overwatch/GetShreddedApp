@@ -179,7 +179,10 @@ export async function GET(req: NextRequest) {
       missedWorkouts,
     };
 
-    return NextResponse.json({ success: true, data: summary });
+    return NextResponse.json(
+      { success: true, data: summary },
+      { headers: { "Cache-Control": "private, max-age=60" } }
+    );
   } catch (error) {
     console.error("Dashboard today error:", error);
     const message = error instanceof Error ? error.message : String(error);

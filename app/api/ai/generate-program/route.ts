@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { generateProgram } from "@/lib/ai/generate-program";
-import { aiLimiter } from "@/lib/utils/rate-limit";
+import { aiLimiter, acquireInFlight, releaseInFlight } from "@/lib/utils/rate-limit";
 import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
 
 export async function POST() {
@@ -49,12 +49,49 @@ export async function POST() {
       );
     }
 
+    // Prevent duplicate generation — if a DRAFT already exists, return it
+    const existingDraft = await prisma.program.findFirst({
+      where: { userId: session.user.id, status: "DRAFT" },
+    });
+    if (existingDraft) {
+      console.log(`[${requestId}] Returning existing DRAFT: ${existingDraft.id}`);
+      return NextResponse.json({
+        success: true,
+        data: {
+          id: existingDraft.id,
+          name: existingDraft.name,
+          durationWeeks: existingDraft.durationWeeks,
+          dailyCalories: existingDraft.dailyCalories,
+          proteinGrams: existingDraft.proteinGrams,
+          carbsGrams: existingDraft.carbsGrams,
+          fatGrams: existingDraft.fatGrams,
+          nutritionPlan: existingDraft.nutritionPlan,
+          trainingPlan: existingDraft.trainingPlan,
+          weeklyMilestones: existingDraft.weeklyMilestones,
+        },
+      });
+    }
+
     // Read locale from cookie
     const cookieStore = await cookies();
     const locale = getLocaleFromCookie(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
 
-    // Generate program via Claude
-    const programData = await generateProgram(profile, requestId, locale);
+    // Prevent concurrent generation for the same user
+    const lockKey = `generate-program:${session.user.id}`;
+    if (!acquireInFlight(lockKey)) {
+      return NextResponse.json(
+        { success: false, error: "Program generation already in progress" },
+        { status: 409 }
+      );
+    }
+
+    let programData;
+    try {
+      // Generate program via Claude
+      programData = await generateProgram(profile, requestId, locale);
+    } finally {
+      releaseInFlight(lockKey);
+    }
 
     // Save as DRAFT program
     const program = await prisma.program.create({

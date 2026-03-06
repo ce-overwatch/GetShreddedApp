@@ -53,37 +53,92 @@ export function ConsultationSheet({
     onOpenChange(nextOpen);
   }
 
+  const [isStreaming, setIsStreaming] = useState(false);
+
   const mutation = useMutation({
-    mutationFn: async (question: string): Promise<string> => {
+    mutationFn: async (question: string): Promise<void> => {
       const res = await fetch("/api/consultation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, type }),
       });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.error);
-      return json.data.answer;
-    },
-    onSuccess: (answer) => {
-      setMessages((prev) => [...prev, { role: "assistant", content: answer }]);
-      // Scroll to bottom after render
-      setTimeout(() => {
-        scrollRef.current?.scrollTo({
-          top: scrollRef.current.scrollHeight,
-          behavior: "smooth",
-        });
-      }, 50);
+
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error || `Request failed (${res.status})`);
+      }
+
+      if (!res.body) throw new Error("No response body");
+
+      // Add empty assistant message that we'll stream into
+      setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
+      setIsStreaming(true);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = line.slice(6);
+            if (payload === "[DONE]") break;
+
+            try {
+              const chunk = JSON.parse(payload);
+              if (typeof chunk === "string") {
+                setMessages((prev) => {
+                  const updated = [...prev];
+                  const last = updated[updated.length - 1];
+                  if (last?.role === "assistant") {
+                    updated[updated.length - 1] = {
+                      ...last,
+                      content: last.content + chunk,
+                    };
+                  }
+                  return updated;
+                });
+              }
+            } catch {
+              // skip malformed chunks
+            }
+          }
+
+          // Auto-scroll during streaming
+          scrollRef.current?.scrollTo({
+            top: scrollRef.current.scrollHeight,
+            behavior: "smooth",
+          });
+        }
+      } finally {
+        setIsStreaming(false);
+      }
     },
     onError: (err) => {
+      setIsStreaming(false);
       toast.error(err instanceof Error ? err.message : "Failed to get response");
-      // Remove the pending user message visual
-      setMessages((prev) => prev.slice(0, -1));
+      // Remove messages added for this failed attempt (user + empty assistant)
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last?.role === "assistant" && last.content === "") {
+          return prev.slice(0, -2); // remove empty assistant + user
+        }
+        return prev.slice(0, -1); // remove user only
+      });
     },
   });
 
   function handleSend(text?: string) {
     const question = (text ?? input).trim();
-    if (!question || mutation.isPending) return;
+    if (!question || mutation.isPending || isStreaming) return;
 
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     setInput("");
@@ -125,7 +180,7 @@ export function ConsultationSheet({
             className="flex-1 space-y-3 overflow-y-auto py-3"
             data-testid="consultation-messages"
           >
-            {messages.length === 0 && !mutation.isPending && (
+            {messages.length === 0 && !mutation.isPending && !isStreaming && (
               <div className="space-y-2 py-4">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -164,7 +219,7 @@ export function ConsultationSheet({
               </div>
             ))}
 
-            {mutation.isPending && (
+            {mutation.isPending && !isStreaming && (
               <div className="flex justify-start">
                 <div className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
@@ -181,14 +236,14 @@ export function ConsultationSheet({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t.consultation.placeholder}
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || isStreaming}
               className="flex-1"
               data-testid="consultation-input"
             />
             <Button
               size="icon"
               onClick={() => handleSend()}
-              disabled={!input.trim() || mutation.isPending}
+              disabled={!input.trim() || mutation.isPending || isStreaming}
               data-testid="consultation-send"
               aria-label="Send message"
             >

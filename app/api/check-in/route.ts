@@ -14,6 +14,7 @@ import {
 import type { WeeklyCheckInOutput } from "@/lib/ai/schemas/weekly-check-in";
 import type { TrainingAdjustmentOutput } from "@/lib/ai/schemas/training-adjustment";
 import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
+import { updateProgramWithLock } from "@/lib/db/optimistic-lock";
 
 export async function POST(req: NextRequest) {
   try {
@@ -300,11 +301,16 @@ export async function POST(req: NextRequest) {
     }
 
     if (Object.keys(programUpdates).length > 0) {
-      await prisma.program.update({
-        where: { id: program.id },
-        data: programUpdates,
-      });
-      console.log(`[${requestId}] Program updated successfully`);
+      const updated = await updateProgramWithLock(
+        program.id,
+        program.version,
+        programUpdates
+      );
+      if (!updated) {
+        console.warn(`[${requestId}] Program version conflict — another update was applied first`);
+      } else {
+        console.log(`[${requestId}] Program updated successfully (v${program.version} -> v${updated.version})`);
+      }
     }
 
     // Fetch previous week's check-in for comparison

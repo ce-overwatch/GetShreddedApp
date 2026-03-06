@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
+import { updateProgramWithLock } from "@/lib/db/optimistic-lock";
 
 export async function PATCH(
   _req: Request,
@@ -37,15 +38,12 @@ export async function PATCH(
     const endDate = new Date(now);
     endDate.setDate(endDate.getDate() + program.durationWeeks * 7);
 
-    // Activate the program and mark onboarding complete
-    await Promise.all([
-      prisma.program.update({
-        where: { id },
-        data: {
-          status: "ACTIVE",
-          startDate: now,
-          endDate,
-        },
+    // Activate the program (with optimistic lock) and mark onboarding complete
+    const [updated] = await Promise.all([
+      updateProgramWithLock(program.id, program.version, {
+        status: "ACTIVE",
+        startDate: now,
+        endDate,
       }),
       prisma.userProfile.update({
         where: { userId: session.user.id },
@@ -55,6 +53,13 @@ export async function PATCH(
         },
       }),
     ]);
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "Program was modified by another request. Please try again." },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

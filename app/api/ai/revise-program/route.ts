@@ -7,6 +7,7 @@ import { reviseProgram } from "@/lib/ai/revise-program";
 import type { ProgramOutput } from "@/lib/ai/schemas/program";
 import { aiLimiter } from "@/lib/utils/rate-limit";
 import { getLocaleFromCookie, LOCALE_COOKIE_NAME } from "@/lib/i18n";
+import { updateProgramWithLock } from "@/lib/db/optimistic-lock";
 
 export async function POST(req: NextRequest) {
   const requestId = uuidv4().slice(0, 8);
@@ -104,23 +105,27 @@ export async function POST(req: NextRequest) {
       locale
     );
 
-    // Update existing DRAFT with revised data
-    const updated = await prisma.program.update({
-      where: { id: programId },
-      data: {
-        name: revisedData.name,
-        durationWeeks: revisedData.durationWeeks,
-        dailyCalories: revisedData.dailyCalories,
-        proteinGrams: revisedData.proteinGrams,
-        carbsGrams: revisedData.carbsGrams,
-        fatGrams: revisedData.fatGrams,
-        nutritionPlan: revisedData.nutritionPlan as object,
-        trainingPlan: revisedData.trainingPlan as object,
-        weeklyMilestones: revisedData.weeklyMilestones as object[],
-      },
+    // Update existing DRAFT with revised data (optimistic lock)
+    const updated = await updateProgramWithLock(program.id, program.version, {
+      name: revisedData.name,
+      durationWeeks: revisedData.durationWeeks,
+      dailyCalories: revisedData.dailyCalories,
+      proteinGrams: revisedData.proteinGrams,
+      carbsGrams: revisedData.carbsGrams,
+      fatGrams: revisedData.fatGrams,
+      nutritionPlan: revisedData.nutritionPlan as object,
+      trainingPlan: revisedData.trainingPlan as object,
+      weeklyMilestones: revisedData.weeklyMilestones as object[],
     });
 
-    console.log(`[${requestId}] Program revised and saved: ${updated.id}`);
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "Program was modified by another request. Please try again." },
+        { status: 409 }
+      );
+    }
+
+    console.log(`[${requestId}] Program revised and saved: ${updated.id} (v${updated.version})`);
 
     return NextResponse.json({
       success: true,

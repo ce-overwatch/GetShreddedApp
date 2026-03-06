@@ -67,3 +67,20 @@ export function getClientIp(req: Request): string {
 export const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 10 });
 export const aiLimiter = createRateLimiter({ windowMs: 60 * 1000, maxRequests: 10 });
 export const aiHighLimiter = createRateLimiter({ windowMs: 60 * 1000, maxRequests: 20 });
+
+/**
+ * In-flight request guard.
+ * Prevents concurrent execution of the same operation for a given key (e.g., userId).
+ * Returns true if the lock was acquired, false if already in-flight.
+ */
+const inFlight = new Set<string>();
+
+export function acquireInFlight(key: string): boolean {
+  if (inFlight.has(key)) return false;
+  inFlight.add(key);
+  return true;
+}
+
+export function releaseInFlight(key: string): void {
+  inFlight.delete(key);
+}

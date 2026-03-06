@@ -217,6 +217,8 @@ model Program {
   carbsGrams      Int
   fatGrams        Int
 
+  version         Int   @default(0)
+
   // Stored as JSON for MVP flexibility
   nutritionPlan   Json  // per-day meal breakdowns
   trainingPlan    Json  // per-day workout details
@@ -300,7 +302,7 @@ model WeeklyCheckIn {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, weekNumber])
+  @@unique([userId, weekNumber])
 }
 
 // ─── Daily Activity Logs ──────────────────────────────────
@@ -320,7 +322,7 @@ model DailyActivityLog {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, date])
+  @@unique([userId, date])
 }
 
 // ─── Push Subscriptions ──────────────────────────────────

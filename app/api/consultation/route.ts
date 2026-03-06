@@ -6,8 +6,8 @@ import { formatDateForQuery, getDayOfWeek } from "@/lib/utils/date-helpers";
 import { calculateMacroTotals } from "@/lib/utils/macro-calculations";
 import { consultationRequestSchema } from "@/lib/types/consultation";
 import {
-  generateMealConsultation,
-  generateWorkoutConsultation,
+  streamMealConsultation,
+  streamWorkoutConsultation,
 } from "@/lib/ai/generate-consultation";
 import { getNutritionForDay, getWorkoutForDay } from "@/lib/utils/program-plan-helpers";
 import type { TrainingDay } from "@/lib/types/program";
@@ -101,27 +101,43 @@ export async function POST(req: NextRequest) {
       }))
     );
 
-    let answer: string;
+    const stream =
+      type === "meal"
+        ? streamMealConsultation(question, { targets, consumed }, coachingTone, requestId, locale)
+        : streamWorkoutConsultation(
+            question,
+            { todayWorkout, experienceLevel: profile?.experienceLevel ?? null },
+            coachingTone,
+            requestId,
+            locale
+          );
 
-    if (type === "meal") {
-      answer = await generateMealConsultation(
-        question,
-        { targets, consumed },
-        coachingTone,
-        requestId,
-        locale
-      );
-    } else {
-      answer = await generateWorkoutConsultation(
-        question,
-        { todayWorkout, experienceLevel: profile?.experienceLevel ?? null },
-        coachingTone,
-        requestId,
-        locale
-      );
-    }
+    const encoder = new TextEncoder();
+    const readable = new ReadableStream({
+      async start(controller) {
+        try {
+          for await (const chunk of stream) {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+          }
+          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+          controller.close();
+        } catch (err) {
+          console.error(`[${requestId}] Stream error:`, err);
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify({ error: "Stream failed" })}\n\n`)
+          );
+          controller.close();
+        }
+      },
+    });
 
-    return NextResponse.json({ success: true, data: { answer } });
+    return new Response(readable, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
+    });
   } catch (error) {
     console.error(`[${requestId}] Consultation error:`, error);
     return NextResponse.json(

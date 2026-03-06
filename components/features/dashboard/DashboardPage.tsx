@@ -43,6 +43,7 @@ export function DashboardPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard", "today"],
     queryFn: () => fetchToday(),
+    staleTime: 5 * 60 * 1000, // 5 min — mutations invalidate on change
   });
 
   // Check if weekly check-in is due (no check-in for the current week)

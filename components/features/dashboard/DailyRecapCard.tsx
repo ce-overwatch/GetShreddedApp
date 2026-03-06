@@ -28,6 +28,7 @@ export function DailyRecapCard() {
       if (!json.success) throw new Error(json.error);
       return json.data;
     },
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: badges } = useQuery<DailyBadgesData>({

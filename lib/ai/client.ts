@@ -151,6 +151,31 @@ export async function chatCompletion(
   return mapResponse(response);
 }
 
+export async function* chatCompletionStream(
+  messages: ChatMessage[],
+  options: CompletionOptions = {}
+): AsyncGenerator<string> {
+  const model = options.model || DEFAULT_MODEL;
+  const { system, filtered } = extractSystemMessage(messages);
+
+  const stream = client.messages.stream({
+    model,
+    max_tokens: options.max_tokens ?? 8192,
+    temperature: options.temperature ?? 0.7,
+    ...(system ? { system } : {}),
+    messages: convertMessages(filtered),
+  });
+
+  for await (const event of stream) {
+    if (
+      event.type === "content_block_delta" &&
+      event.delta.type === "text_delta"
+    ) {
+      yield event.delta.text;
+    }
+  }
+}
+
 export async function chatCompletionWithImage(
   messages: MultimodalMessage[],
   options: CompletionOptions = {}
