@@ -44,7 +44,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { question, type } = parsed.data;
+    const { question, type, image } = parsed.data;
+
+    // Validate image size if present (4MB max base64)
+    if (image && image.length > 4 * 1024 * 1024 * 1.37) {
+      return NextResponse.json(
+        { success: false, error: "Image too large (max 4MB)" },
+        { status: 400 }
+      );
+    }
     const date = new Date();
     const dayOfWeek = getDayOfWeek(date);
     const { start, end } = formatDateForQuery(date);
@@ -103,13 +111,14 @@ export async function POST(req: NextRequest) {
 
     const stream =
       type === "meal"
-        ? streamMealConsultation(question, { targets, consumed }, coachingTone, requestId, locale)
+        ? streamMealConsultation(question, { targets, consumed }, coachingTone, requestId, locale, image)
         : streamWorkoutConsultation(
             question,
             { todayWorkout, experienceLevel: profile?.experienceLevel ?? null },
             coachingTone,
             requestId,
-            locale
+            locale,
+            image
           );
 
     const encoder = new TextEncoder();

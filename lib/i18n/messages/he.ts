@@ -888,6 +888,10 @@ const he: Messages = {
     placeholder: "שאל על מזון, תרגיל, או כל דבר הקשור לתוכנית שלך...",
     send: "שלח",
     sending: "חושב...",
+    takePhoto: "צלם תמונה",
+    uploadPhoto: "העלה תמונה",
+    askAboutPhoto: "שאל על התמונה הזו...",
+    imageTooLarge: "התמונה גדולה מדי (מקס 4MB)",
     examples: {
       title: "שאלות לדוגמה",
       items: [

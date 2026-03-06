@@ -7,7 +7,8 @@ interface MealConsultationContext {
 
 export function buildMealConsultationPrompt(
   question: string,
-  context: MealConsultationContext
+  context: MealConsultationContext,
+  hasImage = false
 ): string {
   const remaining = {
     calories: Math.max(0, context.targets.calories - context.consumed.calories),
@@ -34,7 +35,9 @@ export function buildMealConsultationPrompt(
 1. General nutritional analysis of the food they're asking about
 2. How it fits their current daily targets (specifically referencing the remaining macros)
 3. A suggested portion size to stay on plan (if applicable)
-
+${hasImage ? `
+## Attached Image
+The user has attached a photo. Analyze what you see in the image and incorporate it into your response. If the photo shows food items, ingredients, or products, identify them and provide nutritional guidance. If the photo shows a fridge or pantry, suggest meal ideas from the visible ingredients that fit within their remaining daily targets.` : ""}
 Keep your response concise (2-4 short paragraphs). Use specific numbers when possible.
 
 ## User's Question
@@ -48,7 +51,8 @@ interface WorkoutConsultationContext {
 
 export function buildWorkoutConsultationPrompt(
   question: string,
-  context: WorkoutConsultationContext
+  context: WorkoutConsultationContext,
+  hasImage = false
 ): string {
   const workoutInfo = context.todayWorkout
     ? `## Today's Planned Workout: ${context.todayWorkout.name}
@@ -70,7 +74,9 @@ ${context.experienceLevel || "Not specified"}
 4. Estimated calorie burn or cardiovascular/metabolic effects if asked
 
 Keep your response concise (2-4 short paragraphs). Be specific and actionable.
-
+${hasImage ? `
+## Attached Image
+The user has attached a photo. Analyze what you see in the image and incorporate it into your response. If the photo shows an exercise setup, equipment, or form, provide relevant feedback.` : ""}
 ## User's Question
 ${question}`;
 }

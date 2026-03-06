@@ -887,6 +887,10 @@ const en = {
     placeholder: "Ask about a food, exercise, or anything related to your program...",
     send: "Send",
     sending: "Thinking...",
+    takePhoto: "Take photo",
+    uploadPhoto: "Upload photo",
+    askAboutPhoto: "Ask about this photo...",
+    imageTooLarge: "Image too large (max 4MB)",
     examples: {
       title: "Example questions",
       items: [

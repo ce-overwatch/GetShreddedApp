@@ -1,4 +1,5 @@
-import { chatCompletion, chatCompletionStream } from "@/lib/ai/client";
+import { chatCompletion, chatCompletionStream, chatCompletionStreamWithImage } from "@/lib/ai/client";
+import type { MultimodalMessage } from "@/lib/ai/client";
 import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import {
@@ -91,7 +92,8 @@ export async function* streamMealConsultation(
   context: MealContext,
   coachingTone: string | null,
   requestId: string,
-  locale: Locale = "en"
+  locale: Locale = "en",
+  image?: string
 ): AsyncGenerator<string> {
   const tone =
     coachingTone && COACHING_TONE_PROMPTS[coachingTone]
@@ -99,17 +101,31 @@ export async function* streamMealConsultation(
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
   const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-meal nutrition consultant. Help the user make informed decisions about what to eat.\n\n## Consultation Language Rule\nIMPORTANT: In this consultation chat, always reply in the SAME LANGUAGE the user writes to you. If the user writes in Hebrew, reply in Hebrew. If they write in English, reply in English. If they write in Russian, reply in Russian. This overrides any other language instruction above. Detect the language from the user's message and match it exactly.`;
-  const userPrompt = buildMealConsultationPrompt(question, context);
+  const userPrompt = buildMealConsultationPrompt(question, context, !!image);
 
-  console.log(`[${requestId}] Streaming meal consultation`);
+  console.log(`[${requestId}] Streaming meal consultation${image ? " (with image)" : ""}`);
 
-  yield* chatCompletionStream(
-    [
+  if (image) {
+    const messages: MultimodalMessage[] = [
       { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-    { max_tokens: 1024, temperature: 0.7 }
-  );
+      {
+        role: "user",
+        content: [
+          { type: "image_url", image_url: { url: image } },
+          { type: "text", text: userPrompt },
+        ],
+      },
+    ];
+    yield* chatCompletionStreamWithImage(messages, { max_tokens: 1024, temperature: 0.7 });
+  } else {
+    yield* chatCompletionStream(
+      [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      { max_tokens: 1024, temperature: 0.7 }
+    );
+  }
 }
 
 export async function* streamWorkoutConsultation(
@@ -117,7 +133,8 @@ export async function* streamWorkoutConsultation(
   context: WorkoutContext,
   coachingTone: string | null,
   requestId: string,
-  locale: Locale = "en"
+  locale: Locale = "en",
+  image?: string
 ): AsyncGenerator<string> {
   const tone =
     coachingTone && COACHING_TONE_PROMPTS[coachingTone]
@@ -125,15 +142,29 @@ export async function* streamWorkoutConsultation(
       : COACHING_TONE_PROMPTS.SCIENCE_COACH;
 
   const systemPrompt = `${buildSystemPrompt(locale)}\n\n${tone}\n\nYou are acting as a pre-workout exercise consultant. Help the user understand exercises, form, and how their workout fits their goals.\n\n## Consultation Language Rule\nIMPORTANT: In this consultation chat, always reply in the SAME LANGUAGE the user writes to you. If the user writes in Hebrew, reply in Hebrew. If they write in English, reply in English. If they write in Russian, reply in Russian. This overrides any other language instruction above. Detect the language from the user's message and match it exactly.`;
-  const userPrompt = buildWorkoutConsultationPrompt(question, context);
+  const userPrompt = buildWorkoutConsultationPrompt(question, context, !!image);
 
-  console.log(`[${requestId}] Streaming workout consultation`);
+  console.log(`[${requestId}] Streaming workout consultation${image ? " (with image)" : ""}`);
 
-  yield* chatCompletionStream(
-    [
+  if (image) {
+    const messages: MultimodalMessage[] = [
       { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-    { max_tokens: 1024, temperature: 0.7 }
-  );
+      {
+        role: "user",
+        content: [
+          { type: "image_url", image_url: { url: image } },
+          { type: "text", text: userPrompt },
+        ],
+      },
+    ];
+    yield* chatCompletionStreamWithImage(messages, { max_tokens: 1024, temperature: 0.7 });
+  } else {
+    yield* chatCompletionStream(
+      [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      { max_tokens: 1024, temperature: 0.7 }
+    );
+  }
 }

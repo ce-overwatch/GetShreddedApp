@@ -888,6 +888,10 @@ const ru: Messages = {
     placeholder: "Спросите о еде, упражнении или чём-то связанном с программой...",
     send: "Отправить",
     sending: "Думаю...",
+    takePhoto: "Сделать фото",
+    uploadPhoto: "Загрузить фото",
+    askAboutPhoto: "Спросите об этом фото...",
+    imageTooLarge: "Изображение слишком большое (макс. 4МБ)",
     examples: {
       title: "Примеры вопросов",
       items: [
