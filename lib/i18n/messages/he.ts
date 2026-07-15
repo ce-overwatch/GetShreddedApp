@@ -187,6 +187,7 @@ const he: Messages = {
       step: "שלב",
       of: "מתוך",
     },
+    signOut: "התנתק",
     customAnswer: {
       placeholder: "הקלד את התשובה שלך...",
       add: "הוסף",

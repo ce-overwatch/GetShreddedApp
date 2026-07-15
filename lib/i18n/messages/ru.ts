@@ -187,6 +187,7 @@ const ru: Messages = {
       step: "Шаг",
       of: "из",
     },
+    signOut: "Выйти",
     customAnswer: {
       placeholder: "Введите свой вариант...",
       add: "Добавить",

@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useOnboardingState } from "@/hooks/useOnboardingState";
 import { ProgressBar } from "@/components/onboarding/ProgressBar";
+import { SignOutButton } from "@/components/onboarding/SignOutButton";
 import { BasicInfoStep } from "@/components/onboarding/steps/BasicInfoStep";
 import { GoalsStep } from "@/components/onboarding/steps/GoalsStep";
 import { ActivityStep } from "@/components/onboarding/steps/ActivityStep";
@@ -190,6 +191,7 @@ export default function OnboardingPage() {
   if (phase === "review" && program) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-8">
+        <SignOutButton />
         {error && (
           <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
             {error}
@@ -215,6 +217,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
+      <SignOutButton />
       <div className="mb-8">
         <ProgressBar currentStep={currentStep} />
       </div>
