@@ -75,11 +75,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (!user && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { tokenInvalidatedAt: true },
+          select: { tokenInvalidatedAt: true, deletedAt: true },
         });
 
+        // Token references a user that no longer exists (or was soft-deleted):
+        // without this check the JWT still authenticates and every DB lookup
+        // downstream fails instead of the user being logged out
+        if (!dbUser || dbUser.deletedAt) {
+          throw new Error("Session invalidated");
+        }
+
         if (
-          dbUser?.tokenInvalidatedAt &&
+          dbUser.tokenInvalidatedAt &&
           typeof token.iat === "number" &&
           dbUser.tokenInvalidatedAt.getTime() / 1000 > token.iat
         ) {
