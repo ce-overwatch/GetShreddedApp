@@ -185,6 +185,7 @@ const en = {
       step: "Step",
       of: "of",
     },
+    signOut: "Sign out",
     customAnswer: {
       placeholder: "Type your own answer...",
       add: "Add",
