@@ -1,4 +1,10 @@
-import Anthropic from "@anthropic-ai/sdk";
+// OpenRouter (OpenAI-compatible) chat client.
+//
+// Replaces the previous Anthropic integration. Every AI feature routes through
+// OpenRouter. Models are configurable via env vars so they can be swapped
+// without a code change:
+//   OPENROUTER_MODEL         → text / reasoning (program generation, etc.)
+//   OPENROUTER_VISION_MODEL  → image features (meal photos, consultation)
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -38,183 +44,177 @@ export interface CompletionOptions {
   temperature?: number;
 }
 
-const DEFAULT_MODEL = "claude-sonnet-4-6";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-const client = new Anthropic();
+export const TEXT_MODEL =
+  process.env.OPENROUTER_MODEL ?? "qwen/qwen3-235b-a22b-2507";
+export const VISION_MODEL =
+  process.env.OPENROUTER_VISION_MODEL ?? "qwen/qwen3-vl-32b-instruct";
 
-function extractSystemMessage(
-  messages: (ChatMessage | MultimodalMessage)[]
-): { system: string | undefined; filtered: (ChatMessage | MultimodalMessage)[] } {
-  const systemMessages: string[] = [];
-  const filtered: (ChatMessage | MultimodalMessage)[] = [];
+type AnyMessage = ChatMessage | MultimodalMessage;
 
-  for (const msg of messages) {
-    if (msg.role === "system") {
-      const text = typeof msg.content === "string" ? msg.content : "";
-      if (text) systemMessages.push(text);
-    } else {
-      filtered.push(msg);
-    }
+function buildHeaders(): Record<string, string> {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENROUTER_API_KEY is not configured");
   }
-
   return {
-    system: systemMessages.length > 0 ? systemMessages.join("\n\n") : undefined,
-    filtered,
+    Authorization: `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+    // Optional attribution headers used by OpenRouter for ranking/analytics.
+    "HTTP-Referer": process.env.NEXTAUTH_URL ?? "https://getshreddedapp.com",
+    "X-Title": "GetShredded",
   };
 }
 
-function parseDataUrl(dataUrl: string): { media_type: string; data: string } {
-  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (!match) {
-    throw new Error("Invalid data URL format");
+async function postChat(
+  model: string,
+  messages: AnyMessage[],
+  options: CompletionOptions,
+  stream: boolean
+): Promise<Response> {
+  const res = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    headers: buildHeaders(),
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: options.max_tokens ?? 8192,
+      temperature: options.temperature ?? 0.7,
+      ...(stream ? { stream: true } : {}),
+    }),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(
+      `OpenRouter request failed (${res.status}): ${detail.slice(0, 500)}`
+    );
   }
-  return { media_type: match[1], data: match[2] };
+
+  return res;
 }
 
-function convertContentParts(
-  parts: ContentPart[]
-): Anthropic.Messages.ContentBlockParam[] {
-  return parts.map((part) => {
-    if (part.type === "text") {
-      return { type: "text" as const, text: part.text || "" };
-    }
-    if (part.type === "image_url" && part.image_url?.url) {
-      const { media_type, data } = parseDataUrl(part.image_url.url);
-      return {
-        type: "image" as const,
-        source: {
-          type: "base64" as const,
-          media_type: media_type as "image/jpeg" | "image/png" | "image/gif" | "image/webp",
-          data,
-        },
-      };
-    }
-    return { type: "text" as const, text: "" };
-  });
-}
-
-function convertMessages(
-  messages: (ChatMessage | MultimodalMessage)[]
-): Anthropic.Messages.MessageParam[] {
-  return messages.map((msg) => {
-    if (typeof msg.content === "string") {
-      return {
-        role: msg.role as "user" | "assistant",
-        content: msg.content,
-      };
-    }
-    return {
-      role: msg.role as "user" | "assistant",
-      content: convertContentParts(msg.content),
-    };
-  });
-}
-
-function mapResponse(response: Anthropic.Messages.Message): ChatCompletionResponse {
-  const textBlock = response.content.find((block) => block.type === "text");
-  const content = textBlock && "text" in textBlock ? textBlock.text : "";
-
+// OpenRouter already returns the OpenAI response shape, which matches
+// ChatCompletionResponse — this normalizes missing fields defensively.
+function toResponse(json: {
+  id?: string;
+  choices?: {
+    message?: { role?: string; content?: string };
+    finish_reason?: string;
+  }[];
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
+}): ChatCompletionResponse {
   return {
-    id: response.id,
-    choices: [
-      {
-        message: {
-          role: "assistant",
-          content,
-        },
-        finish_reason: response.stop_reason || "stop",
+    id: json.id ?? "",
+    choices: (json.choices ?? []).map((choice) => ({
+      message: {
+        role: choice.message?.role ?? "assistant",
+        content: choice.message?.content ?? "",
       },
-    ],
-    usage: {
-      prompt_tokens: response.usage.input_tokens,
-      completion_tokens: response.usage.output_tokens,
-      total_tokens: response.usage.input_tokens + response.usage.output_tokens,
-    },
+      finish_reason: choice.finish_reason ?? "stop",
+    })),
+    usage: json.usage
+      ? {
+          prompt_tokens: json.usage.prompt_tokens ?? 0,
+          completion_tokens: json.usage.completion_tokens ?? 0,
+          total_tokens: json.usage.total_tokens ?? 0,
+        }
+      : undefined,
   };
+}
+
+// Parse an OpenAI-style SSE stream and yield incremental text deltas.
+async function* streamText(res: Response): AsyncGenerator<string> {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        // Skip blanks and SSE comment / keep-alive lines (e.g. ": OPENROUTER PROCESSING")
+        if (!trimmed || trimmed.startsWith(":")) continue;
+        if (!trimmed.startsWith("data:")) continue;
+
+        const data = trimmed.slice(5).trim();
+        if (data === "[DONE]") return;
+
+        try {
+          const json = JSON.parse(data);
+          const delta = json.choices?.[0]?.delta?.content;
+          if (delta) yield delta as string;
+        } catch {
+          // Ignore non-JSON / partial keep-alive lines.
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 export async function chatCompletion(
   messages: ChatMessage[],
   options: CompletionOptions = {}
 ): Promise<ChatCompletionResponse> {
-  const model = options.model || DEFAULT_MODEL;
-  const { system, filtered } = extractSystemMessage(messages);
-
-  const response = await client.messages.create({
-    model,
-    max_tokens: options.max_tokens ?? 8192,
-    temperature: options.temperature ?? 0.7,
-    ...(system ? { system } : {}),
-    messages: convertMessages(filtered),
-  });
-
-  return mapResponse(response);
+  const res = await postChat(
+    options.model ?? TEXT_MODEL,
+    messages,
+    options,
+    false
+  );
+  return toResponse(await res.json());
 }
 
 export async function* chatCompletionStream(
   messages: ChatMessage[],
   options: CompletionOptions = {}
 ): AsyncGenerator<string> {
-  const model = options.model || DEFAULT_MODEL;
-  const { system, filtered } = extractSystemMessage(messages);
-
-  const stream = client.messages.stream({
-    model,
-    max_tokens: options.max_tokens ?? 8192,
-    temperature: options.temperature ?? 0.7,
-    ...(system ? { system } : {}),
-    messages: convertMessages(filtered),
-  });
-
-  for await (const event of stream) {
-    if (
-      event.type === "content_block_delta" &&
-      event.delta.type === "text_delta"
-    ) {
-      yield event.delta.text;
-    }
-  }
-}
-
-export async function* chatCompletionStreamWithImage(
-  messages: MultimodalMessage[],
-  options: CompletionOptions = {}
-): AsyncGenerator<string> {
-  const model = options.model || DEFAULT_MODEL;
-  const { system, filtered } = extractSystemMessage(messages);
-
-  const stream = client.messages.stream({
-    model,
-    max_tokens: options.max_tokens ?? 8192,
-    temperature: options.temperature ?? 0.7,
-    ...(system ? { system } : {}),
-    messages: convertMessages(filtered),
-  });
-
-  for await (const event of stream) {
-    if (
-      event.type === "content_block_delta" &&
-      event.delta.type === "text_delta"
-    ) {
-      yield event.delta.text;
-    }
-  }
+  const res = await postChat(
+    options.model ?? TEXT_MODEL,
+    messages,
+    options,
+    true
+  );
+  yield* streamText(res);
 }
 
 export async function chatCompletionWithImage(
   messages: MultimodalMessage[],
   options: CompletionOptions = {}
 ): Promise<ChatCompletionResponse> {
-  const model = options.model || DEFAULT_MODEL;
-  const { system, filtered } = extractSystemMessage(messages);
+  const res = await postChat(
+    options.model ?? VISION_MODEL,
+    messages,
+    options,
+    false
+  );
+  return toResponse(await res.json());
+}
 
-  const response = await client.messages.create({
-    model,
-    max_tokens: options.max_tokens ?? 8192,
-    temperature: options.temperature ?? 0.7,
-    ...(system ? { system } : {}),
-    messages: convertMessages(filtered),
-  });
-
-  return mapResponse(response);
+export async function* chatCompletionStreamWithImage(
+  messages: MultimodalMessage[],
+  options: CompletionOptions = {}
+): AsyncGenerator<string> {
+  const res = await postChat(
+    options.model ?? VISION_MODEL,
+    messages,
+    options,
+    true
+  );
+  yield* streamText(res);
 }

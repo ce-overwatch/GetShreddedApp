@@ -4,7 +4,7 @@ import { sendPushNotification } from "@/lib/utils/push-notifications";
 import { getDayOfWeek } from "@/lib/utils/date-helpers";
 import { getNutritionForDay, getWorkoutForDay } from "@/lib/utils/program-plan-helpers";
 
-export async function POST(req: NextRequest) {
+async function handleSendMorning(req: NextRequest) {
   try {
     // Verify cron secret
     const authHeader = req.headers.get("authorization");
@@ -86,3 +86,8 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+// Vercel Cron invokes this endpoint with GET (auto-adding the
+// `Authorization: Bearer $CRON_SECRET` header). POST is kept for manual triggers.
+export const GET = handleSendMorning;
+export const POST = handleSendMorning;
