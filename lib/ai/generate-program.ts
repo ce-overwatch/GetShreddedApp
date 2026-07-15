@@ -1,5 +1,5 @@
 import type { UserProfile } from "@/app/generated/prisma/client";
-import { chatCompletion } from "@/lib/ai/client";
+import { chatCompletion, TEXT_MODEL } from "@/lib/ai/client";
 import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { COACHING_TONE_PROMPTS } from "@/lib/ai/prompts/coaching-tones";
 import { buildProgramGenerationPrompt } from "@/lib/ai/prompts/program-generation";
@@ -20,8 +20,8 @@ export async function generateProgram(
   const systemPrompt = `${buildSystemPrompt(locale)}\n\n${coachingTone}`;
   const userPrompt = buildProgramGenerationPrompt(profile);
 
-  console.log(`[${requestId}] Sending program generation request to AI (Anthropic)...`);
-  console.log(`[${requestId}] Model: claude-sonnet-4-6`);
+  console.log(`[${requestId}] Sending program generation request to AI (OpenRouter)...`);
+  console.log(`[${requestId}] Model: ${TEXT_MODEL}`);
   console.log(`[${requestId}] System prompt length: ${systemPrompt.length} chars`);
   console.log(`[${requestId}] User prompt length: ${userPrompt.length} chars`);
 

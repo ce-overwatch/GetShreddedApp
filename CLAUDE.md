@@ -11,11 +11,11 @@ See @PRD.md for the full product requirements document.
 ## Technical Stack
 - **Frontend:** Next.js (App Router) deployed on Vercel. Use React Server Components where possible; client components only when interactivity requires it.
 - **Styling:** Tailwind CSS. Use shadcn/ui for base component primitives. Do not install other UI component libraries.
-- **Backend:** Node.js on Render. Express or Next.js API routes — keep it simple.
-- **Database:** PostgreSQL on Render. Use Prisma as ORM.
+- **Backend:** Next.js API routes on Vercel (serverless). Keep it simple.
+- **Database:** PostgreSQL on Neon (via the Vercel Marketplace). Use Prisma as ORM. Use the pooled `DATABASE_URL` at runtime.
 - **Authentication:** NextAuth.js (Auth.js v5). Email/password for MVP; OAuth providers are v2.
-- **AI/LLM:** Anthropic SDK (`@anthropic-ai/sdk`). Use Claude Sonnet 4.6 (`claude-sonnet-4-6`) for all AI coaching, meal recognition analysis, and program generation. Do NOT use OpenAI or other LLM providers.
-- **Image Recognition:** Claude's vision capabilities for Snap & Log meal photo analysis. Send images directly to the Claude API — do not add a separate vision model.
+- **AI/LLM:** OpenRouter (OpenAI-compatible HTTP API) via `lib/ai/client.ts`. Models are configurable through `OPENROUTER_MODEL` (text) and `OPENROUTER_VISION_MODEL` (vision) env vars — defaults are open models (Qwen3-235B for text, Qwen3-VL-32B for vision). Do not add provider SDKs; call OpenRouter through the shared client.
+- **Image Recognition:** A vision-capable OpenRouter model (`OPENROUTER_VISION_MODEL`) for Snap & Log meal photo analysis. Send base64 images via `chatCompletionWithImage` in `lib/ai/client.ts`.
 - **State Management:** React Context + `useReducer` for global state (user profile, active program). No Redux, Zustand, or Jotai.
 - **Package Manager:** npm. Do not use yarn, pnpm, or bun.
 
@@ -24,7 +24,7 @@ See @PRD.md for the full product requirements document.
 - **Naming:** PascalCase for components (`MealLogger.tsx`), camelCase for utilities (`calculateMacros.ts`), kebab-case for routes and CSS classes.
 - **Imports:** Use `@/` path alias for all project imports. Destructure when possible.
 - **Data Fetching:** Server Components fetch data directly. Client components use React Query (`@tanstack/react-query`) for server state. Do not use `useEffect` + `fetch` for data loading.
-- **API Routes:** All AI interactions go through server-side API routes — never expose the Anthropic API key to the client.
+- **API Routes:** All AI interactions go through server-side API routes — never expose the OpenRouter API key to the client.
 - **Types:** Define shared types in `/lib/types/`. Colocate component-specific types in the component file. Do not use `any`.
 - **Error Handling:** Use error boundaries for UI. API routes return structured `{ success, data, error }` responses.
 
@@ -70,7 +70,7 @@ IMPORTANT: After making code changes, always run `npm run typecheck` and `npm ru
 - Add `data-testid` attributes to key interactive elements for reliable Playwright selector targeting.
 
 ## AI Agent Guidelines
-- All prompts sent to Claude are defined in `/lib/ai/`. Do not write prompt strings inline in components or API routes.
+- All prompts sent to the model are defined in `/lib/ai/`. Do not write prompt strings inline in components or API routes.
 - System prompts MUST include the agent boundary rules from PRD Section 6.2: no medical advice, no calories below safe minimums (1200 kcal women / 1500 kcal men), no supplement/medication recommendations.
 - The coaching tone (science coach, motivational trainer, calm mentor) is stored in the user profile and injected into every prompt's system message.
 - Log all AI interactions (prompt + response) for observability. Use structured logging with request IDs.
@@ -91,8 +91,8 @@ IMPORTANT: After making code changes, always run `npm run typecheck` and `npm ru
 - Do NOT suggest adding Redux, Zustand, MobX, or other state management libraries.
 - Do NOT add unit testing frameworks yet. Focus on manual verification for MVP speed.
 - Do NOT implement v2 features (educational content, wearables, social, native apps, meal planning).
-- Do NOT use the OpenAI SDK or any non-Anthropic LLM provider.
+- Route all LLM calls through OpenRouter via `lib/ai/client.ts`. Do not add provider SDKs (Anthropic, OpenAI) — the client speaks OpenRouter's OpenAI-compatible HTTP API directly.
 - Always check `/lib/utils/` before writing a new helper function.
 - Always check `/components/ui/` before creating a new base component — shadcn/ui likely has it.
-- Keep the Anthropic API key server-side only. Never import `@anthropic-ai/sdk` in client components.
-- All health data must be encrypted in transit (HTTPS enforced). Database encryption at rest is handled by Render's managed PostgreSQL.
+- Keep the OpenRouter API key server-side only. Never call `lib/ai/client.ts` from client components.
+- All health data must be encrypted in transit (HTTPS enforced). Database encryption at rest is handled by Neon's managed PostgreSQL.

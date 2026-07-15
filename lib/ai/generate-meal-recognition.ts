@@ -1,4 +1,4 @@
-import { chatCompletionWithImage } from "@/lib/ai/client";
+import { chatCompletionWithImage, VISION_MODEL } from "@/lib/ai/client";
 import type { MultimodalMessage } from "@/lib/ai/client";
 import { buildSystemPrompt } from "@/lib/ai/prompts/system";
 import { buildMealRecognitionPrompt } from "@/lib/ai/prompts/meal-recognition";
@@ -31,7 +31,7 @@ export async function generateMealRecognition(
   const userPrompt = buildMealRecognitionPrompt(context);
 
   console.log(`[${requestId}] Sending meal recognition request to AI...`);
-  console.log(`[${requestId}] Vision model: claude-sonnet-4-6`);
+  console.log(`[${requestId}] Vision model: ${VISION_MODEL}`);
 
   const messages: MultimodalMessage[] = [
     { role: "system", content: systemPrompt },
